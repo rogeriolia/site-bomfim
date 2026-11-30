@@ -1,4 +1,12 @@
-export const navigation = [
+import { routePlannerEnabled } from './features.js'
+
+const ROUTE_PLANNER_HREF = '/rotas/planejar'
+
+function withoutRoutePlannerLinks(links) {
+  return routePlannerEnabled ? links : links.filter(item => item.href !== ROUTE_PLANNER_HREF)
+}
+
+const navigationSource = [
   {
     "label": "Estrutura",
     "href": "/estrutura",
@@ -161,7 +169,7 @@ export const navigation = [
   }
 ]
 
-export const footerGroups = [
+const footerGroupsSource = [
   { title: 'Empresa', links: [
     { label: 'Quem somos', href: '/quem-somos' }, { label: 'Estrutura', href: '/estrutura' }, { label: 'Tecnologia', href: '/tecnologia' }, { label: 'Conteúdos', href: '/conteudos' },
   ] },
@@ -172,3 +180,12 @@ export const footerGroups = [
     { label: 'Falar com comercial', href: '/comercial' }, { label: 'Solicitar cotação', href: '/cotacao' }, { label: 'Solicitar coleta', href: '/coleta' }, { label: 'Área do Cliente', href: '/area-do-cliente' }, { label: 'Entre em contato', href: '/contato' },
   ] },
 ]
+
+export const navigation = navigationSource.map(item => (
+  item.children ? { ...item, children: withoutRoutePlannerLinks(item.children) } : item
+))
+
+export const footerGroups = footerGroupsSource.map(group => ({
+  ...group,
+  links: withoutRoutePlannerLinks(group.links),
+}))

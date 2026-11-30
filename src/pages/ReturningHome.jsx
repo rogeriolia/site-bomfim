@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, CalendarDays, FileText, Map, MapPin, PackageSearch, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '../components/UI.jsx'
+import { routePlannerEnabled } from '../data/features.js'
 
 const clientPortal = 'https://cliente.bomfimcargas.com.br'
 
@@ -30,8 +31,8 @@ function TrackingCard() {
   return <div className="returning-tracking-card rounded-xl border border-[var(--line)] bg-white p-5 shadow-lg shadow-black/10 sm:p-7">
     <div className="flex items-center gap-3"><PackageSearch size={28} className="shrink-0 text-[var(--brand)]" aria-hidden="true" /><h2 className="heading text-xl sm:text-2xl">Acompanhe sua carga</h2></div>
     <form onSubmit={continueToPortal} className="mt-5">
-      <label htmlFor="tracking-reference-home" className="field-label">Código de rastreio ou documento</label>
-      <input id="tracking-reference-home" className="field" type="text" value={reference} onChange={event => setReference(event.target.value)} placeholder="Digite o código ou documento" autoComplete="off" required />
+      <label htmlFor="tracking-reference-home" className="field-label">Número da nota</label>
+      <input id="tracking-reference-home" className="field" type="text" value={reference} onChange={event => setReference(event.target.value)} placeholder="Digite o número da nota" autoComplete="off" inputMode="numeric" required />
       <Button type="submit" className="mt-3 w-full">Continuar no portal <ArrowRight size={17} aria-hidden="true" /></Button>
       <p className="mt-2 text-xs leading-5 text-[var(--muted)]">A consulta é realizada no portal oficial da Bomfim.</p>
     </form>
@@ -50,6 +51,6 @@ export default function ReturningHome() {
       </div>
     </section>
 
-    <section id="tarefas-frequentes" className="returning-actions-section" aria-labelledby="returning-actions-title"><div className="container-site"><div className="returning-actions-heading"><div><p className="eyebrow">Acesso rápido</p><h2 id="returning-actions-title" className="heading">O que você precisa fazer?</h2></div><p>Atalhos para as tarefas mais comuns de quem já embarca com a Bomfim.</p></div><nav className="returning-actions-grid" aria-label="Tarefas frequentes">{quickActions.map(action => <QuickAction key={action.title} {...action} />)}</nav></div></section>
+    <section id="tarefas-frequentes" className="returning-actions-section" aria-labelledby="returning-actions-title"><div className="container-site"><div className="returning-actions-heading"><div><p className="eyebrow">Acesso rápido</p><h2 id="returning-actions-title" className="heading">O que você precisa fazer?</h2></div><p>Atalhos para as tarefas mais comuns de quem já embarca com a Bomfim.</p></div><nav className="returning-actions-grid" aria-label="Tarefas frequentes">{quickActions.filter(action => routePlannerEnabled || action.href !== '/rotas/planejar').map(action => <QuickAction key={action.title} {...action} />)}</nav></div></section>
   </main>
 }

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import routes from '../data/routes.json'
+import { routePlannerEnabled } from '../data/features.js'
 import { Chip } from './UI.jsx'
 
 export function RouteCard({ route, onPreview }) {
@@ -13,5 +14,5 @@ export function RouteCard({ route, onPreview }) {
 }
 
 export function RouteList({ limit = 3 }) {
-  return <div><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-bold">Corredores para começar a explorar</p><Link to="/rotas/planejar" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--brand)] hover:underline">Planejar minhas rotas <ArrowRight size={17} /></Link></div><div className="grid gap-3 lg:grid-cols-3">{routes.slice(0, limit).map(route => <RouteCard key={route.id} route={route} />)}</div></div>
+  return <div><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-bold">Corredores para começar a explorar</p>{routePlannerEnabled && <Link to="/rotas/planejar" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--brand)] hover:underline">Planejar minhas rotas <ArrowRight size={17} /></Link>}</div><div className="grid gap-3 lg:grid-cols-3">{routes.slice(0, limit).map(route => <RouteCard key={route.id} route={route} />)}</div></div>
 }

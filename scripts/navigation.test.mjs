@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { navigation } from '../src/data/navigation.js'
+import { routePlannerEnabled } from '../src/data/features.js'
 
 test('all ten solutions are available in four categories', () => {
   const solutions = navigation.find(item => item.label === 'Soluções')
@@ -14,7 +15,11 @@ test('all ten solutions are available in four categories', () => {
 
 test('coverage offers three distinct tasks and commercial has no duplicate action', () => {
   const coverage = navigation.find(item => item.label === 'Cobertura')
-  assert.deepEqual(coverage.children.map(item => item.href), ['/rotas', '/rotas/planejar', '/unidades'])
+  const coverageHrefs = coverage.children.map(item => item.href)
+  assert.deepEqual(
+    coverageHrefs,
+    routePlannerEnabled ? ['/rotas', '/rotas/planejar', '/unidades'] : ['/rotas', '/unidades'],
+  )
   const commercial = navigation.find(item => item.label === 'Comercial')
   assert.equal(commercial.children.length, 3)
   assert.equal(commercial.action, undefined)

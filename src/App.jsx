@@ -7,7 +7,8 @@ const BrandTests = lazy(() => import('./pages/BrandTests.jsx'))
 const ThankYouPage = lazy(() => import('./pages/ThankYou.jsx'))
 import HomeReturnNotice from './components/HomeReturnNotice.jsx'
 import { applyPageMetadata } from './data/pageMetadata.js'
-import { Link, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { routePlannerEnabled } from './data/features.js'
 import SiteHeader from './components/SiteHeader.jsx'
 import DeliveryAlert from './components/DeliveryAlert.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
@@ -34,6 +35,7 @@ const ContactPage = lazy(() => import('./pages/Information.jsx').then(module => 
 const ClientPage = lazy(() => import('./pages/Information.jsx').then(module => ({ default: module.ClientPage })))
 const PrivacyPage = lazy(() => import('./pages/Information.jsx').then(module => ({ default: module.PrivacyPage })))
 const UnitsPage = lazy(() => import('./pages/Units.jsx'))
+const SiteAdmin = lazy(() => import('./pages/SiteAdmin.jsx'))
 import { Dialog, Button, Field } from './components/UI.jsx'
 import { PackageSearch } from 'lucide-react'
 
@@ -43,9 +45,9 @@ function TrackDialog({ open, onClose }) {
   const [reference, setReference] = useState('')
   return <Dialog open={open} onClose={onClose} titleId="tracking-title" className={`tracking-dialog ${open ? 'tracking-dialog--open' : ''}`}>
     <p className="eyebrow">Área do Cliente</p><h2 id="tracking-title" className="heading mt-3 pr-8 text-3xl">Rastreie sua carga</h2>
-    <p className="mt-3 text-sm leading-6 text-[var(--muted)]">A consulta segura acontece no portal oficial Bomfim. Informe seu documento ou código de rastreio para continuar.</p>
+    <p className="mt-3 text-sm leading-6 text-[var(--muted)]">A consulta segura acontece no portal oficial Bomfim. Informe o número da nota para continuar.</p>
     <form className="mt-6 grid gap-4" onSubmit={e => {e.preventDefault(); window.open(`https://cliente.bomfimcargas.com.br/rastreamento${reference ? `?q=${encodeURIComponent(reference)}` : ''}`, '_blank', 'noopener,noreferrer'); onClose()}}>
-      <Field id="tracking-reference" label="CPF/CNPJ ou código da carga" value={reference} onChange={e => setReference(e.target.value)} placeholder="Digite seu documento ou código" />
+      <Field id="tracking-reference" label="Número da nota" value={reference} onChange={e => setReference(e.target.value)} placeholder="Digite o número da nota" autoComplete="off" inputMode="numeric" />
       <Button type="submit">Continuar no portal <PackageSearch size={18} /></Button>
       <a className="text-center text-sm font-semibold text-[var(--brand)] underline" href="https://cliente.bomfimcargas.com.br" target="_blank" rel="noreferrer">Abrir Área do Cliente</a>
     </form>
@@ -87,6 +89,7 @@ function PageNavigation({ location }) {
 function SitePages({ location }) {
   const { pathname } = location
   const routePlanner = pathname === '/rotas/planejar' || pathname === '/estudo-marca-bomfim'
+  const siteAdmin = pathname === '/admin/site'
   const homePage = pathname === '/'
   const landing = pathname.startsWith('/campanhas/') && pathname !== '/campanhas'
   const paidLanding = pathname.startsWith('/lp/')
@@ -96,9 +99,9 @@ function SitePages({ location }) {
   return <>
     <PageNavigation location={location} />
     <a href="#main-content" className="visually-hidden focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:h-auto focus:w-auto focus:overflow-visible focus:whitespace-normal focus:rounded-lg focus:bg-white focus:p-3">Pular para o conteúdo</a>
-    {!routePlanner && !thankYou && pathname !== '/campanhas' && <SiteHeader mode={landing || paidLanding ? 'conversion' : returningHome ? 'returning' : contentPortal ? 'content' : 'site'} />}
+    {!routePlanner && !siteAdmin && !thankYou && pathname !== '/campanhas' && <SiteHeader mode={landing || paidLanding ? 'conversion' : returningHome ? 'returning' : contentPortal ? 'content' : 'site'} />}
     {homePage && <CookieConsent enabled placement="inline" />}
-    <DeliveryAlert enabled={!routePlanner && !landing && !paidLanding && !thankYou && !homePage} />
+    <DeliveryAlert enabled={!routePlanner && !siteAdmin && !landing && !paidLanding && !thankYou && !homePage} />
     <LandingTelemetry pathname={pathname} />
     {!thankYou && <TrackLauncher />}
     {pathname === "/" && <HomeReturnNotice />}
@@ -109,7 +112,7 @@ function SitePages({ location }) {
         <Route path="/inicio-recorrente" element={<ReturningHome />} />
         <Route path="/rotas" element={<RoutesPage />} />
         <Route path="/estudo-marca-bomfim" element={<BrandTests />} />
-        <Route path="/rotas/planejar" element={<RoutePlanningPage />} />
+        <Route path="/rotas/planejar" element={routePlannerEnabled ? <RoutePlanningPage /> : <Navigate to="/rotas" replace />} />
         <Route path="/rotas/:id" element={<CorridorPage />} />
         <Route path="/conteudos" element={<ContentPage />} />
         <Route path="/conteudos/:slug" element={<ArticlePage />} />
@@ -122,6 +125,7 @@ function SitePages({ location }) {
         <Route path="/cotacao" element={<QuoteWizard />} />
         <Route path="/coleta" element={<ConversionPage kind="collection" />} />
         <Route path="/unidades" element={<UnitsPage />} />
+        <Route path="/admin/site" element={<SiteAdmin />} />
         <Route path="/canal-de-denuncias" element={<ContactPage report />} />
         <Route path="/avisos" element={<NotificationsPage />} />
         <Route path="/aviso-de-entrega" element={<NotificationsPage />} />
@@ -145,14 +149,14 @@ function SitePages({ location }) {
       </Routes>
     </div>
     <ScrollMotion pathname={pathname} />
-    {!routePlanner && !thankYou && pathname !== '/campanhas' && !paidLanding && <SiteFooter compact={landing} />}
+    {!routePlanner && !siteAdmin && !thankYou && pathname !== '/campanhas' && !paidLanding && <SiteFooter compact={landing} />}
     {paidLanding && <ConversionWhatsApp pathname={pathname} />}
     {!paidLanding && !landing && !homePage && <CookieConsent enabled={!thankYou} />}
   </>
 }
 
 function getPage(path) {
-  if (path === '/rotas/planejar') return RoutePlanningPage
+  if (path === '/rotas/planejar') return routePlannerEnabled ? RoutePlanningPage : RoutesPage
   if (path === '/rotas' || path.startsWith('/rotas/')) return RoutesPage
   if (path === '/solucoes' || path.startsWith('/solucoes/')) return ServiceDetail
   if (['/estrutura', '/tecnologia', '/quem-somos'].includes(path)) return InstitutionalPage

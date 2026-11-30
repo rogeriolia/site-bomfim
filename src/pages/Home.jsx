@@ -5,11 +5,12 @@ import ContentShowcase from '../components/ContentShowcase.jsx'
 import EditorialFeature from '../components/EditorialFeature.jsx'
 import SolutionCard from '../components/SolutionCard.jsx'
 import { HeroActions, MarketingHero } from '../components/MarketingHero.jsx'
+import { routePlannerEnabled } from '../data/features.js'
 
 const quickLinks = [
   { icon: ClipboardList, title: 'Enviar uma carga', detail: 'Solicitar cotação', href: '/cotacao' },
   { icon: MapPinned, title: 'Planejar minhas rotas', detail: 'Reunir origens e destinos', href: '/rotas/planejar' },
-  { icon: PackageSearch, title: 'Rastrear uma carga', detail: 'Consultar código ou NF', action: 'track' },
+  { icon: PackageSearch, title: 'Rastrear uma carga', detail: 'Consultar pelo número da nota', action: 'track' },
 ]
 
 const services = [
@@ -29,7 +30,7 @@ function DiscoveryHome() {
       </div>
     </MarketingHero>
 
-    <section aria-label="Acessos rápidos" className="home-entry-actions container-site"><div className="grid md:grid-cols-3">{quickLinks.map(({icon:Icon,...item}) => { const content = <><Icon size={25} aria-hidden="true" className="shrink-0 text-[var(--brand)]" /><span className="min-w-0 flex-1 text-left"><strong className="block text-sm font-bold text-[var(--ink)] group-hover:text-[var(--brand)]">{item.title}</strong><span className="mt-1 block text-xs text-[var(--muted)]">{item.detail}</span></span><ArrowRight size={17} aria-hidden="true" className="shrink-0 text-[var(--brand)]" /></>; const className = 'group flex min-h-24 w-full items-center gap-4 border-b border-[var(--line)] px-5 py-4 text-left last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0'; return item.action ? <button key={item.title} type="button" onClick={() => window.dispatchEvent(new Event('bomfim:track'))} className={className}>{content}</button> : <Link key={item.title} to={item.href} className={className}>{content}</Link> })}</div></section>
+    <section aria-label="Acessos rápidos" className="home-entry-actions container-site"><div className="grid md:grid-cols-3">{quickLinks.filter(item => routePlannerEnabled || item.href !== '/rotas/planejar').map(({icon:Icon,...item}) => { const content = <><Icon size={25} aria-hidden="true" className="shrink-0 text-[var(--brand)]" /><span className="min-w-0 flex-1 text-left"><strong className="block text-sm font-bold text-[var(--ink)] group-hover:text-[var(--brand)]">{item.title}</strong><span className="mt-1 block text-xs text-[var(--muted)]">{item.detail}</span></span><ArrowRight size={17} aria-hidden="true" className="shrink-0 text-[var(--brand)]" /></>; const className = 'group flex min-h-24 w-full items-center gap-4 border-b border-[var(--line)] px-5 py-4 text-left last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0'; return item.action ? <button key={item.title} type="button" onClick={() => window.dispatchEvent(new Event('bomfim:track'))} className={className}>{content}</button> : <Link key={item.title} to={item.href} className={className}>{content}</Link> })}</div></section>
 
     <section className="home-solutions" aria-labelledby="home-solutions-title">
       <div className="container-site">

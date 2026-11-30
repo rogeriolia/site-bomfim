@@ -3,6 +3,7 @@ import { Search, MapPinned, Building2, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { fetchUnits } from '../utils/unitsApi.js'
 import { Dialog } from './UI.jsx'
+import { routePlannerEnabled } from '../data/features.js'
 
 const policy = { standard: 'Atendimento padrão', exception: 'Avaliação comercial para clientes antigos' }
 const prettyCity = value => String(value).toLocaleLowerCase('pt-BR').replace(/(^|[\s'-])\p{L}/gu, letter => letter.toLocaleUpperCase('pt-BR'))
@@ -59,7 +60,7 @@ export default function CoverageModal({ triggerLabel = 'Consultar cobertura' }) 
           <div className="coverage-results" aria-live="polite">{loading && <p>Carregando a base de cidades…</p>}{!loading && query && !matches.length && <p>Nenhuma cidade encontrada. Confira o nome ou CEP.</p>}{matches.map(item => <div className="coverage-result" key={`${item.uf}-${item.city}-${item.unit}`}><div><strong>{prettyCity(item.city)} · {item.uf}</strong><small>{query.replace(/\D/g, '').length === 8 ? `CEP ${item.cepFrom} a ${item.cepTo} · ` : ''}Unidade {unitNames[item.unit] || item.unit}</small></div><span className={item.availability === 'exception' ? 'is-exception' : ''}>{policy[item.availability]}</span></div>)}{!query && !loading && <p>Digite uma cidade, CEP ou UF para consultar a cobertura.</p>}{query && matches.length === 10 && <p className="coverage-results__hint">Mostrando até 10 resultados. Refine a busca para encontrar uma cidade específica.</p>}</div>
           <p className="mt-5 text-xs leading-5 text-[var(--muted)]">A consulta orienta a descoberta. A confirmação final considera endereço, carga, janela de recebimento e condições comerciais.</p>
         </section>
-        <aside className="coverage-dialog__sidebar" aria-label="Unidades Bomfim"><div className="coverage-dialog__sidebar-heading"><Building2 size={18} aria-hidden="true"/><div><strong>{loadingUnits ? '…' : units.length} unidades no Nordeste</strong><span>Estrutura para atender sua operação</span></div></div><ul>{loadingUnits && !units.length && <li><span>Carregando unidades…</span></li>}{units.map(unit => <li key={`${unit.uf}-${unit.code}`}><span>{unit.name}</span><small>{unit.state}</small></li>)}</ul><Link to="/unidades" onClick={() => setOpen(false)}>Endereços e telefones <ArrowRight size={15} aria-hidden="true" /></Link><Link to="/rotas/planejar" onClick={() => setOpen(false)}>Planejar uma rota <ArrowRight size={15} aria-hidden="true" /></Link></aside>
+        <aside className="coverage-dialog__sidebar" aria-label="Unidades Bomfim"><div className="coverage-dialog__sidebar-heading"><Building2 size={18} aria-hidden="true"/><div><strong>{loadingUnits ? '…' : units.length} unidades no Nordeste</strong><span>Estrutura para atender sua operação</span></div></div><ul>{loadingUnits && !units.length && <li><span>Carregando unidades…</span></li>}{units.map(unit => <li key={`${unit.uf}-${unit.code}`}><span>{unit.name}</span><small>{unit.state}</small></li>)}</ul><Link to="/unidades" onClick={() => setOpen(false)}>Endereços e telefones <ArrowRight size={15} aria-hidden="true" /></Link>{routePlannerEnabled && <Link to="/rotas/planejar" onClick={() => setOpen(false)}>Planejar uma rota <ArrowRight size={15} aria-hidden="true" /></Link>}</aside>
       </div>
     </Dialog>
   </>

@@ -12,6 +12,8 @@ class Settings(BaseSettings):
 
     bomfim_database_url: str = ""
     bomfim_site_database_url: str = ""
+    bomfim_admin_password: str = ""
+    bomfim_admin_secret: str = ""
     bomfim_brevo_api_key: str = ""
     bomfim_from_email: str = ""
     bomfim_from_name: str = "Bomfim Cargas"

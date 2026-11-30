@@ -9,6 +9,16 @@ export function getRouteImage(route) {
 }
 
 export function getPageMetadata(pathname) {
+  if (pathname === '/admin/site') {
+    return {
+      title: 'Administração do site',
+      heading: 'Administração do site',
+      description: 'Edição de unidades e gerentes no banco site.',
+      image: '/assets/visuals-2026/11-armazenagem.webp',
+      area: 'utility',
+      indexable: false,
+    }
+  }
   const thankYouPages = {
     '/obrigado/cotacao': { title: 'Pedido de cotação recebido', heading: 'Recebemos seu pedido de cotação.', description: 'A equipe Bomfim vai continuar a conversa pelo contato informado.', image: '/assets/visuals-2026/05-hero-corredores.webp', area: 'conversion', indexable: false },
     '/obrigado/embarques-frequentes': { title: 'Solicitação recebida', heading: 'Vamos avaliar sua rotina.', description: 'O time comercial dará sequência pelo contato informado.', image: '/assets/visuals-2026/16-hero-home-recorrente.webp', area: 'conversion', indexable: false },

@@ -59,7 +59,8 @@ def _run_dev(host: str, port: int, reload: bool, tunnel_proc: subprocess.Popen |
         "--port",
         str(port),
     ]
-    if reload:
+    # Recarrega a API ao editar código Python (evita 404 após novas rotas sem reiniciar tudo).
+    if reload or os.getenv("BOMFIM_API_NO_RELOAD", "").strip().lower() not in {"1", "true", "yes"}:
         api_cmd.append("--reload")
 
     env = os.environ.copy()
