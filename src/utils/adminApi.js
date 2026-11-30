@@ -1,5 +1,7 @@
 import { clearUnitsCache } from './unitsApi.js'
 
+const adminApi = path => `${import.meta.env.BASE_URL}api/admin/${path}`
+
 const jsonOpts = {
   credentials: 'include',
   headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
@@ -18,7 +20,7 @@ async function readJson(response) {
 }
 
 export async function adminSession() {
-  const response = await fetch('/api/admin/session.php', { credentials: 'include', headers: { Accept: 'application/json' } })
+  const response = await fetch(adminApi('session.php'), { credentials: 'include', headers: { Accept: 'application/json' } })
   const data = await response.json().catch(() => ({}))
   if (!response.ok) {
     throw new Error(data.message || data.detail || 'Sessão indisponível.')
@@ -27,7 +29,7 @@ export async function adminSession() {
 }
 
 export async function adminLogin(password) {
-  const response = await fetch('/api/admin/login.php', {
+  const response = await fetch(adminApi('login.php'), {
     method: 'POST',
     ...jsonOpts,
     body: JSON.stringify({ password }),
@@ -36,22 +38,22 @@ export async function adminLogin(password) {
 }
 
 export async function adminLogout() {
-  const response = await fetch('/api/admin/logout.php', { method: 'POST', credentials: 'include' })
+  const response = await fetch(adminApi('logout.php'), { method: 'POST', credentials: 'include' })
   return readJson(response)
 }
 
 export async function fetchAdminManagers() {
-  const response = await fetch('/api/admin/gerentes.php', { credentials: 'include', headers: { Accept: 'application/json' } })
+  const response = await fetch(adminApi('gerentes.php'), { credentials: 'include', headers: { Accept: 'application/json' } })
   return readJson(response)
 }
 
 export async function fetchAdminUnits() {
-  const response = await fetch('/api/admin/unidades.php', { credentials: 'include', headers: { Accept: 'application/json' } })
+  const response = await fetch(adminApi('unidades.php'), { credentials: 'include', headers: { Accept: 'application/json' } })
   return readJson(response)
 }
 
 export async function saveManager(payload) {
-  const response = await fetch('/api/admin/gerentes.php', {
+  const response = await fetch(adminApi('gerentes.php'), {
     method: 'PUT',
     ...jsonOpts,
     body: JSON.stringify(payload),
@@ -62,7 +64,7 @@ export async function saveManager(payload) {
 }
 
 export async function createManager(payload) {
-  const response = await fetch('/api/admin/gerentes.php', {
+  const response = await fetch(adminApi('gerentes.php'), {
     method: 'POST',
     ...jsonOpts,
     body: JSON.stringify(payload),
@@ -73,7 +75,7 @@ export async function createManager(payload) {
 }
 
 export async function saveUnit(payload) {
-  const response = await fetch('/api/admin/unidades.php', {
+  const response = await fetch(adminApi('unidades.php'), {
     method: 'PUT',
     ...jsonOpts,
     body: JSON.stringify(payload),
