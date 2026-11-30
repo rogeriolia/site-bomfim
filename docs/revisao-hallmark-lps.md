@@ -26,14 +26,14 @@ O conjunto já tem uma base de conversão adequada: LPs sem navegação concorre
 
 8. **Corrigido — mensagem de cotação prometia dados não coletados.** A confirmação agora informa recebimento e retorno pelo contato fornecido.
 9. **Corrigido — próximo passo.** As três telas de obrigado agora oferecem atalho contextual para WhatsApp/0800, além de voltar ao início.
-10. **A animação é breve e acessível a movimento reduzido.** A comemoração em canvas dura cerca de 2,2 s e é desativada com `prefers-reduced-motion` em [ThankYou.jsx](/Users/apololira/PhpstormProjects/4lia/site-bomfim/src/pages/ThankYou.jsx:16). A captura estática não mostra os confetes porque a janela é curta; validar em uma visita ao vivo e manter a mensagem de sucesso clara sem a animação.
+10. **Confirmação sem animação festiva.** A tela de obrigado em `ThankYou.jsx` é estática (ícone, título, descrição e CTAs), adequada ao tom B2B da marca.
 
 ## Resultado da correção
 
 - O aviso de cookies não cobre mais formulário; “Permitir medição” grava `analytics=true` e `marketing=false`.
 - O wizard agora tem três etapas e preserva a rota como opcional; avanço de etapa usa o evento `form_step` somente após consentimento analítico.
 - O texto do hero e os botões das LPs ficaram mais curtos. Campos receberam borda de maior contraste e foco visível.
-- As páginas de obrigado confirmam o retorno pelo contato e apresentam WhatsApp/0800; a animação continua respeitando movimento reduzido.
+- As páginas de obrigado confirmam o retorno pelo contato e apresentam WhatsApp/0800, com layout de confirmação estático.
 - **Ainda pendente antes de mídia:** revisão jurídica da política de privacidade e configuração/validação da chave de e-mail de produção. Após publicação, comparar início/conclusão do wizard com a LP de contato curto.
 
 ## Método e limites

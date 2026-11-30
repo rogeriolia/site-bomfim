@@ -1232,7 +1232,7 @@ img { display: block; max-width: 100%; }
 .thank-you__brand { position: absolute; top: max(24px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; min-height: 44px; }
 .thank-you__brand img { width: 144px; height: auto; }
 .thank-you__content { position: relative; z-index: 1; width: 100%; max-width: 660px; }
-.thank-you__check { display: inline-flex; align-items: center; justify-content: center; width: 80px; height: 80px; margin-bottom: 24px; border-radius: 50%; color: var(--brand); background: #e8002d0d; }
+.thank-you__check { display: inline-flex; align-items: center; justify-content: center; width: 80px; height: 80px; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 50%; color: var(--brand); background: var(--surface); }
 .thank-you h1 { font-size: clamp(28px, 4vw, 48px); line-height: 1.18; }
 .thank-you__description { max-width: 520px; margin: 20px auto 0; color: var(--muted); font-size: 17px; line-height: 1.65; }
 .thank-you__demo { margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 1.5; }
@@ -1242,7 +1242,6 @@ img { display: block; max-width: 100%; }
 .thank-you__contact svg { flex: none; color: #16834a; }
 .thank-you__countdown { margin-top: 20px; color: var(--muted); font-size: 12px; }
 .thank-you__stay { min-height: 44px; padding: 8px 12px; color: var(--muted); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
-.thank-you__celebration { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 .home-return-notice { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 40; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 32px); padding: 12px 12px 12px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 8px 24px #10233b12; }
 .home-return-notice p { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.5; }
 .home-return-notice p svg { flex-shrink: 0; color: var(--brand); }
@@ -1250,7 +1249,6 @@ img { display: block; max-width: 100%; }
 .cookie-consent__contact-memory { margin-top: 12px; font-size: 12px; line-height: 1.5; }
 .cookie-consent__contact-memory button { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 @media(max-width:575px) { .thank-you { padding: 88px 20px max(24px, env(safe-area-inset-bottom)); } .thank-you__brand { top: max(16px, env(safe-area-inset-top)); } .thank-you__check { width: 64px; height: 64px; margin-bottom: 20px; } .thank-you__description { margin-top: 16px; font-size: 15px; } .thank-you__demo { font-size: 11px; } .thank-you__home { margin-top: 24px; width: 100%; } }
-@media(prefers-reduced-motion:reduce) { .thank-you__celebration { display: none; } }
 
 /* Compact mobile rhythm for every page hero and the mobile navigation. */
 @media (max-width: 767px) {

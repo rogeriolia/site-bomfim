@@ -157,6 +157,6 @@ Criar rotina de expurgo transacional e fluxo restrito de exclusão. Não executa
 - O modal de rotas não pede aceite obrigatório e não exibe o texto de autopreenchimento. A explicação e exclusão do contato salvo ficam em Preferências de cookies.
 - `contact_consent` passa a aceitar NULL: ausência do checkbox não pode ser registrada como aceite. A equipe responsável deverá definir/documentar a base de tratamento do contato solicitado; consentimentos de analytics e marketing continuam independentes.
 - Formulários de contato, cotação, coleta e rotas levam à sua tela de obrigado após validação demonstrativa. As campanhas preservam o identificador no caminho `/campanhas/:campaign/obrigado/:kind`.
-- A tela de obrigado ocupa o viewport, sem header, rodapé ou alerta de entrega. Celebração por aproximadamente 2 segundos, sem som; o canal de denúncias não exibe confetes. Movimento reduzido desativa a animação.
+- A tela de obrigado ocupa o viewport, sem header, rodapé ou alerta de entrega. Confirmação estática (ícone, mensagem e CTAs), sem animação de celebração.
 - Após 5 segundos visíveis, retorna à home com substituição de histórico e mensagem temporária dentro da interface. O visitante pode voltar imediatamente ou interromper a contagem.
 - Nenhum fluxo foi conectado ao backend. Estas telas não são evidência de recebimento real nem disparam conversões. Na integração Python, só concluir como envio recebido depois da confirmação persistida pela API.

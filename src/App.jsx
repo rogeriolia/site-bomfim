@@ -141,8 +141,6 @@ function SitePages({ location }) {
         <Route path="/lp/cotacao-completa" element={<QuoteWizard />} />
         <Route path="/lp/embarques-frequentes" element={<ConversionPage kind="frequent" dedicated />} />
         <Route path="/lp/falar-comercial" element={<ConversionPage kind="commercial" dedicated />} />
-        <Route path="/obrigado/embarques-frequentes" element={<ThankYouPage />} />
-        <Route path="/obrigado/comercial" element={<ThankYouPage />} />
         <Route path="/design-system" element={<DesignSystem />} />
         <Route path="/biblioteca-visual" element={<VisualLibrary />} />
         <Route path="*" element={<main className="container-site section-space"><h1 className="heading text-4xl">Página não encontrada</h1><p className="mt-3 text-[var(--muted)]">O endereço ainda não faz parte deste protótipo.</p><Link to="/" className="mt-5 inline-block font-bold text-[var(--brand)]">Voltar ao início</Link></main>} />
