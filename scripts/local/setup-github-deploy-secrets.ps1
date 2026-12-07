@@ -13,10 +13,11 @@ if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
   Write-Error "Instale GitHub CLI: https://cli.github.com/ e rode: gh auth login"
 }
 
-$auth = gh auth status 2>&1
+gh auth status *> $null
 if ($LASTEXITCODE -ne 0) {
-  Write-Host "Nao autenticado no GitHub. Abrindo login..."
+  Write-Host "Nao autenticado no GitHub. Complete o login no navegador..."
   gh auth login -h github.com -p https -w
+  if ($LASTEXITCODE -ne 0) { Write-Error "gh auth login falhou" }
 }
 
 if (-not $SshHost) {
