@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from backend.routes import admin, coverage, leads, telemetry, unidades
+from backend.routes import admin, admin_analytics, admin_leads, coverage, leads, telemetry, unidades
 
 app = FastAPI(title="Bomfim Site API", docs_url=None, redoc_url=None)
 
@@ -18,6 +18,8 @@ def api_root() -> dict:
             "POST /api/admin/login.php",
             "GET /api/admin/gerentes.php",
             "GET /api/admin/unidades.php",
+            "GET /api/admin/leads.php",
+            "PATCH /api/admin/leads.php",
         ],
     }
 
@@ -27,3 +29,5 @@ app.include_router(telemetry.router)
 app.include_router(coverage.router)
 app.include_router(unidades.router)
 app.include_router(admin.router)
+app.include_router(admin_leads.router)
+app.include_router(admin_analytics.router)

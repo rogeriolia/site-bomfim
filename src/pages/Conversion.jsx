@@ -5,7 +5,7 @@ import ConversionLayout from '../components/ConversionLayout.jsx'
 import { Button, Field } from '../components/UI.jsx'
 import routes from '../data/routes.json'
 import { useEffect, useState } from 'react'
-import { readContactMemory, rememberContactField } from '../utils/contactMemory.js'
+import { forgetContactMemory, readContactMemory, rememberContactField } from '../utils/contactMemory.js'
 
 function formatPhone(value) {
   const digits = value.replace(/\D/g, '').slice(0, 11)
@@ -94,6 +94,9 @@ export default function ConversionPage({ kind = 'contact', campaign, preview = f
       const response = await fetch(`${import.meta.env.BASE_URL}api/leads.php`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       const result = await response.json()
       if (!response.ok || !result.success) throw new Error(result.message || 'Não foi possível enviar. Tente novamente.')
+      form.reset()
+      setPhone('')
+      forgetContactMemory()
       navigate(`/obrigado/${kindType}`, { state: { demo: false } })
     } catch (error) { setSubmitError(error.message || 'Falha de conexão. Tente novamente.') }
     finally { setSubmitting(false) }

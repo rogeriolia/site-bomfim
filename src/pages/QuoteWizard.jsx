@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import ConversionLayout from '../components/ConversionLayout.jsx'
 import RouteRegionPicker from '../components/RouteRegionPicker.jsx'
 import { Button, Field } from '../components/UI.jsx'
-import { readContactMemory, rememberContactField } from '../utils/contactMemory.js'
+import { forgetContactMemory, readContactMemory, rememberContactField } from '../utils/contactMemory.js'
 
 export default function QuoteWizard() {
   const [searchParams] = useSearchParams()
@@ -53,6 +53,12 @@ export default function QuoteWizard() {
       const response = await fetch(`${import.meta.env.BASE_URL}api/leads.php`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       const result = await response.json()
       if (!response.ok || !result.success) throw new Error(result.message || 'Não foi possível enviar. Tente novamente.')
+      event.currentTarget.reset()
+      setPhone(testMode ? '(81) 99999-9999' : '')
+      setOrigin({})
+      setDestination({})
+      setStep(0)
+      forgetContactMemory()
       navigate('/obrigado/cotacao', { state: { demo: false } })
     } catch (error) { setSubmitError(error.message || 'Falha de conexão. Tente novamente.') }
     finally { setSubmitting(false) }

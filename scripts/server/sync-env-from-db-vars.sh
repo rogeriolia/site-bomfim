@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Garante BOMFIM_SITE_DATABASE_URL a partir de DB_USER/DB_PASSWORD/DB_NAME/DB_PORT no .env.
+# Garante BOMFIM_SITE_DATABASE_URL e BOMFIM_DATABASE_URL a partir de DB_* no .env.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 ENV_FILE="$ROOT/.env"
@@ -30,17 +30,28 @@ def has_active(key: str) -> bool:
 
 
 changed = False
+user = get("DB_USER") or "postgres"
+password = get("DB_PASSWORD")
+port = get("DB_PORT") or "5432"
+
 if not has_active("BOMFIM_SITE_DATABASE_URL"):
-    user = get("DB_USER") or "postgres"
-    password = get("DB_PASSWORD")
     dbname = get("DB_NAME") or "site"
-    port = get("DB_PORT") or "5432"
     if not password:
         print("skip: DB_PASSWORD ausente", file=sys.stderr)
         sys.exit(0)
     url = f"postgresql://{user}:{quote_plus(password)}@127.0.0.1:{port}/{dbname}"
     text = text.rstrip() + f"\n\nBOMFIM_SITE_DATABASE_URL={url}\n"
     changed = True
+
+if not has_active("BOMFIM_DATABASE_URL"):
+    text = re.sub(r"^#\s*BOMFIM_DATABASE_URL=.*\n?", "", text, flags=re.M)
+    analytics_db = get("BOMFIM_ANALYTICS_DB_NAME") or "bomfim_analytics"
+    if not password:
+        print("skip: DB_PASSWORD ausente (analytics)", file=sys.stderr)
+    else:
+        url = f"postgresql://{user}:{quote_plus(password)}@127.0.0.1:{port}/{analytics_db}"
+        text = text.rstrip() + f"\n\nBOMFIM_DATABASE_URL={url}\n"
+        changed = True
 
 if not has_active("BOMFIM_SKIP_SSH_TUNNEL"):
     text = text.rstrip() + "\nBOMFIM_SKIP_SSH_TUNNEL=1\n"
@@ -57,7 +68,7 @@ if get("BOMFIM_SITE_ORIGIN").endswith("/site-bomfim"):
 
 if changed:
     p.write_text(text, encoding="utf-8")
-    print("ok: .env sincronizado (BOMFIM_SITE_DATABASE_URL)")
+    print("ok: .env sincronizado (URLs Postgres)")
 else:
-    print("ok: .env já tinha BOMFIM_SITE_DATABASE_URL")
+    print("ok: .env já tinha BOMFIM_SITE_DATABASE_URL e BOMFIM_DATABASE_URL")
 PY

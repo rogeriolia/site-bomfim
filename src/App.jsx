@@ -103,9 +103,9 @@ function SitePages({ location }) {
     {homePage && <CookieConsent enabled placement="inline" />}
     <DeliveryAlert enabled={!routePlanner && !siteAdmin && !landing && !paidLanding && !thankYou && !homePage} />
     <LandingTelemetry pathname={pathname} />
-    {!thankYou && <TrackLauncher />}
+    {!thankYou && !siteAdmin && <TrackLauncher />}
     {pathname === "/" && <HomeReturnNotice />}
-    <div id="main-content" key={pathname} className={pathname === '/' ? 'page-surface page-surface--home' : 'page-surface'}>
+    <div id="main-content" key={pathname} className={siteAdmin ? 'page-surface page-surface--admin' : pathname === '/' ? 'page-surface page-surface--home' : 'page-surface'}>
       <Routes location={location}>
         <Route path="/campanhas" element={<LandingShowcase />} />
         <Route path="/" element={<Home />} />
@@ -146,7 +146,7 @@ function SitePages({ location }) {
         <Route path="*" element={<main className="container-site section-space"><h1 className="heading text-4xl">Página não encontrada</h1><p className="mt-3 text-[var(--muted)]">O endereço ainda não faz parte deste protótipo.</p><Link to="/" className="mt-5 inline-block font-bold text-[var(--brand)]">Voltar ao início</Link></main>} />
       </Routes>
     </div>
-    <ScrollMotion pathname={pathname} />
+    {!siteAdmin && <ScrollMotion pathname={pathname} />}
     {!routePlanner && !siteAdmin && !thankYou && pathname !== '/campanhas' && !paidLanding && <SiteFooter compact={landing} />}
     {paidLanding && <ConversionWhatsApp pathname={pathname} />}
     {!paidLanding && !landing && !homePage && <CookieConsent enabled={!thankYou} />}

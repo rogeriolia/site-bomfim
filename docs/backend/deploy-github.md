@@ -10,7 +10,9 @@ Este workflow **não** altera o projeto **`bomfim`** (nem no GitHub nem em `/opt
 | Servidor | `/opt/site-bomfim` | Destino fixo do deploy (ver workflow) |
 | Servidor | `/opt/bomfim` | App existente — **somente leitura**; **sem deploy** |
 
-O repositório **não** envia `.env`. Crie `/opt/site-bomfim/.env` manualmente a partir de [`.env.bomfim.example`](../../.env.bomfim.example). O `post-deploy.sh` preserva esse arquivo entre deploys.
+O repositório **não** envia `.env`. Crie `/opt/site-bomfim/.env` uma vez a partir de [`.env.bomfim.example`](../../.env.bomfim.example) com `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_PORT`, `BOMFIM_ADMIN_PASSWORD` e Brevo. O bootstrap **preserva** esse arquivo em todo deploy.
+
+A cada deploy, `post-deploy.sh` roda `sync-env-from-db-vars.sh`, que **completa** (sem apagar segredos): `BOMFIM_SITE_DATABASE_URL`, `BOMFIM_DATABASE_URL` (analytics), `BOMFIM_SKIP_SSH_TUNNEL=1` e corrige `BOMFIM_SITE_ORIGIN` se apontar para `/site-bomfim`. Não é necessário copiar URLs do Postgres do PC.
 
 ---
 

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import logging
 import re
-import secrets
 import uuid
 from html import escape
 from typing import Any
@@ -14,6 +13,7 @@ from fastapi.responses import JSONResponse
 
 from backend.config import get_settings
 from backend.db import db_connection, json_param
+from backend.origin_auth import request_origin_allowed
 from backend.email import send_bomfim_email
 from backend.validators import clean_value, esc, filter_utm, valid_uuid_v4, digits_only
 
@@ -142,9 +142,7 @@ def _build_email_html(
 @router.post("/api/leads.php")
 async def post_lead(request: Request) -> JSONResponse:
     settings = get_settings()
-    origin = request.headers.get("origin", "")
-    allowed_origin = settings.bomfim_site_origin
-    if origin and allowed_origin and not secrets.compare_digest(origin, allowed_origin):
+    if not request_origin_allowed(request, settings):
         return _json(403, {"success": False, "message": "Origem não autorizada."})
 
     try:
@@ -277,8 +275,18 @@ async def post_lead(request: Request) -> JSONResponse:
                     ),
                 )
                 lead = cur.fetchone()
+                lead_id = int(lead["id"])
+                cur.execute(
+                    """
+                    INSERT INTO bomfim_lead_status_history (lead_id, status)
+                    SELECT %s, 'novo'
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM bomfim_lead_status_history WHERE lead_id = %s
+                    )
+                    """,
+                    (lead_id, lead_id),
+                )
             conn.commit()
-        lead_id = int(lead["id"])
     except Exception as exc:
         logger.exception("Bomfim lead persistence failed: %s", type(exc).__name__)
         return _json(

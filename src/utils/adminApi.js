@@ -84,3 +84,46 @@ export async function saveUnit(payload) {
   clearUnitsCache()
   return data
 }
+
+export async function fetchAdminAnalyticsTable(table, { limit = 100 } = {}) {
+  const qs = new URLSearchParams({ table, limit: String(limit) })
+  const response = await fetch(adminApi(`analytics.php?${qs}`), {
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  })
+  return readJson(response)
+}
+
+export async function fetchAdminStatus() {
+  const response = await fetch(adminApi('status.php'), {
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  })
+  return readJson(response)
+}
+
+export async function fetchAdminLeads({ includeTest = false } = {}) {
+  const qs = includeTest ? '?includeTest=1' : ''
+  const response = await fetch(adminApi(`leads.php${qs}`), {
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  })
+  return readJson(response)
+}
+
+export async function fetchAdminLead(id) {
+  const response = await fetch(adminApi(`leads.php?id=${encodeURIComponent(id)}`), {
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  })
+  return readJson(response)
+}
+
+export async function updateLeadStatus(id, pipelineStatus) {
+  const response = await fetch(adminApi('leads.php'), {
+    method: 'PATCH',
+    ...jsonOpts,
+    body: JSON.stringify({ id, pipelineStatus }),
+  })
+  return readJson(response)
+}

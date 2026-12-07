@@ -1,12 +1,19 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
 import { Button, Field } from '../components/UI.jsx'
+import AdminShell from '../components/admin/AdminShell.jsx'
+import LeadKanban from '../components/admin/LeadKanban.jsx'
+import LeadListTable from '../components/admin/LeadListTable.jsx'
+import AdminAnalyticsTable from '../components/admin/AdminAnalyticsTable.jsx'
+import { analyticsSectionTable } from '../data/adminAnalyticsTables.js'
 import {
   adminLogin,
   adminLogout,
   adminSession,
   createManager,
+  fetchAdminAnalyticsTable,
+  fetchAdminLeads,
   fetchAdminManagers,
+  fetchAdminStatus,
   fetchAdminUnits,
   saveManager,
   saveUnit,
@@ -21,30 +28,87 @@ export default function SiteAdmin() {
   const [authed, setAuthed] = useState(false)
   const [booting, setBooting] = useState(true)
   const [password, setPassword] = useState('')
-  const [tab, setTab] = useState('units')
+  const [section, setSection] = useState('leads-kanban')
   const [managers, setManagers] = useState([])
   const [units, setUnits] = useState([])
+  const [leads, setLeads] = useState([])
+  const [leadsLoading, setLeadsLoading] = useState(false)
   const [managerForm, setManagerForm] = useState(emptyManager)
   const [unitForm, setUnitForm] = useState(null)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
+  const [databases, setDatabases] = useState([])
+  const [analyticsMeta, setAnalyticsMeta] = useState(null)
+  const [analyticsLoading, setAnalyticsLoading] = useState(false)
 
-  async function loadData() {
+  async function loadSiteData() {
     const [mgr, unt] = await Promise.all([fetchAdminManagers(), fetchAdminUnits()])
     setManagers(mgr.managers)
     setUnits(unt.units)
   }
+
+  const loadDbStatus = useCallback(async () => {
+    try {
+      const data = await fetchAdminStatus()
+      setDatabases(data.databases || [])
+    } catch {
+      setDatabases([])
+    }
+  }, [])
+
+  const loadLeads = useCallback(async () => {
+    setLeadsLoading(true)
+    setError('')
+    try {
+      const data = await fetchAdminLeads()
+      setLeads(data.leads)
+      await loadDbStatus()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLeadsLoading(false)
+    }
+  }, [loadDbStatus])
 
   useEffect(() => {
     adminSession()
       .then(data => {
         setEnabled(data.enabled !== false)
         setAuthed(Boolean(data.authenticated))
-        if (data.authenticated) return loadData()
+        if (data.authenticated) {
+          return Promise.all([loadSiteData(), loadDbStatus()])
+        }
       })
       .catch(err => setError(err.message))
       .finally(() => setBooting(false))
+  }, [loadDbStatus])
+
+  const loadAnalyticsTable = useCallback(async tableName => {
+    if (!tableName) return
+    setAnalyticsLoading(true)
+    setError('')
+    try {
+      const data = await fetchAdminAnalyticsTable(tableName)
+      setAnalyticsMeta(data)
+    } catch (err) {
+      setAnalyticsMeta(null)
+      setError(err.message)
+    } finally {
+      setAnalyticsLoading(false)
+    }
   }, [])
+
+  useEffect(() => {
+    if (!authed) return
+    if (section === 'leads-kanban' || section === 'leads-list') {
+      loadLeads()
+      return
+    }
+    const tableName = analyticsSectionTable(section)
+    if (tableName) {
+      loadAnalyticsTable(tableName)
+    }
+  }, [authed, section, loadLeads, loadAnalyticsTable])
 
   async function onLogin(event) {
     event.preventDefault()
@@ -54,7 +118,8 @@ export default function SiteAdmin() {
       await adminLogin(password)
       setAuthed(true)
       setPassword('')
-      await loadData()
+      await Promise.all([loadSiteData(), loadDbStatus()])
+      await loadLeads()
       setStatus('Sessão iniciada.')
     } catch (err) {
       setError(err.message)
@@ -66,6 +131,7 @@ export default function SiteAdmin() {
     setAuthed(false)
     setManagers([])
     setUnits([])
+    setLeads([])
     setManagerForm(emptyManager)
     setUnitForm(null)
     setStatus('Sessão encerrada.')
@@ -109,7 +175,7 @@ export default function SiteAdmin() {
       } else {
         await createManager(managerForm)
       }
-      await loadData()
+      await loadSiteData()
       setStatus('Gerente salvo.')
       setManagerForm(emptyManager)
     } catch (err) {
@@ -124,71 +190,59 @@ export default function SiteAdmin() {
     setStatus('')
     try {
       await saveUnit(unitForm)
-      await loadData()
+      await loadSiteData()
       setStatus('Unidade salva.')
     } catch (err) {
       setError(err.message)
     }
   }
 
-  if (booting) {
-    return <main className="site-admin"><p className="site-admin__status">Carregando…</p></main>
-  }
-
-  if (!enabled) {
-    return (
-      <main className="site-admin">
-        <h1 className="heading">Administração do site</h1>
-        <p className="site-admin__muted">Defina <code>BOMFIM_ADMIN_PASSWORD</code> no <code>.env</code> do servidor e reinicie a API.</p>
-        <Link to="/" className="site-admin__link">Voltar ao site</Link>
-      </main>
-    )
-  }
-
-  if (!authed) {
-    return (
-      <main className="site-admin site-admin--login">
-        <div className="site-admin__card">
-          <p className="eyebrow">Bomfim · conteúdo</p>
-          <h1 className="heading mt-2 text-3xl">Administração do site</h1>
-          <form className="site-admin__form mt-6" onSubmit={onLogin}>
-            <Field id="admin-password" label="Senha" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required />
-            {error && <p className="site-admin__error" role="alert">{error}</p>}
-            <Button type="submit" className="mt-2">Entrar</Button>
-          </form>
-          <Link to="/" className="site-admin__link mt-6 inline-block">Voltar ao site</Link>
-        </div>
-      </main>
-    )
-  }
-
   return (
-    <main className="site-admin">
-      <header className="site-admin__header">
-        <div>
-          <p className="eyebrow">Bomfim · admin</p>
-          <h1 className="heading text-3xl">Conteúdo do site</h1>
-          <p className="site-admin__muted">Tabelas <strong>unidade</strong> e <strong>gerente</strong> no PostgreSQL.</p>
-        </div>
-        <div className="site-admin__header-actions">
-          <Link to="/unidades" className="site-admin__link">Ver página pública</Link>
-          <button type="button" className="site-admin__ghost" onClick={onLogout}>Sair</button>
-        </div>
-      </header>
+    <AdminShell
+      enabled={enabled}
+      authed={authed}
+      booting={booting}
+      password={password}
+      setPassword={setPassword}
+      onLogin={onLogin}
+      section={section}
+      onSectionChange={id => {
+        setSection(id)
+        setError('')
+      }}
+      onLogout={onLogout}
+      status={status}
+      error={error}
+      databases={databases}
+    >
+      {section === 'leads-kanban' && (
+        leadsLoading && leads.length === 0
+          ? <p className="site-admin__muted">Carregando leads…</p>
+          : (
+            <LeadKanban
+              leads={leads}
+              onLeadsChange={setLeads}
+              onError={setError}
+              onStatus={setStatus}
+            />
+          )
+      )}
 
-      <div className="site-admin__tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'units'} className={tab === 'units' ? 'is-active' : ''} onClick={() => setTab('units')}>Unidades ({units.length})</button>
-        <button type="button" role="tab" aria-selected={tab === 'managers'} className={tab === 'managers' ? 'is-active' : ''} onClick={() => setTab('managers')}>Gerentes ({managers.length})</button>
-      </div>
+      {section === 'leads-list' && (
+        leadsLoading
+          ? <p className="site-admin__muted">Carregando leads…</p>
+          : <LeadListTable leads={leads} />
+      )}
 
-      {status && <p className="site-admin__status" role="status">{status}</p>}
-      {error && <p className="site-admin__error" role="alert">{error}</p>}
+      {analyticsSectionTable(section) && (
+        <AdminAnalyticsTable meta={analyticsMeta} loading={analyticsLoading} />
+      )}
 
-      {tab === 'units' && (
+      {section === 'units' && (
         <div className="site-admin__workspace">
           <section className="site-admin__table-wrap" aria-label="Lista de unidades">
             <table className="site-admin__table">
-              <thead><tr><th>Código</th><th>Nome</th><th>UF</th><th>Gerente</th><th>Ativa</th></tr></thead>
+              <thead><tr><th>Código</th><th>Nome</th><th>UF</th><th>Gerente</th><th>Ativa</th><th /></tr></thead>
               <tbody>
                 {units.map(row => (
                   <tr key={row.id} className={unitForm?.id === row.id ? 'is-selected' : ''}>
@@ -230,19 +284,31 @@ export default function SiteAdmin() {
         </div>
       )}
 
-      {tab === 'managers' && (
+      {section === 'managers' && (
         <div className="site-admin__workspace">
-          <section className="site-admin__table-wrap" aria-label="Lista de gerentes">
-            <table className="site-admin__table">
-              <thead><tr><th>Nome</th><th>E-mail</th><th>Unidades</th><th>Ativo</th><th /></tr></thead>
+          <section className="site-admin__table-wrap site-admin__table-wrap--compact" aria-label="Lista de gerentes">
+            <table className="site-admin__table site-admin__table--managers">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>E-mail</th>
+                  <th className="site-admin__th-narrow" title="Unidades vinculadas" scope="col">
+                    <abbr title="Unidades vinculadas">Unid.</abbr>
+                  </th>
+                  <th className="site-admin__th-narrow">Ativo</th>
+                  <th className="site-admin__th-actions" scope="col"><span className="sr-only">Ações</span></th>
+                </tr>
+              </thead>
               <tbody>
                 {managers.map(row => (
                   <tr key={row.id} className={managerForm.id === row.id ? 'is-selected' : ''}>
                     <td>{row.name}</td>
-                    <td>{row.email || '—'}</td>
-                    <td>{row.unitsCount}</td>
-                    <td>{row.active ? 'Sim' : 'Não'}</td>
-                    <td><button type="button" className="site-admin__ghost" onClick={() => selectManager(row)}>Editar</button></td>
+                    <td className="site-admin__cell-email" title={row.email || undefined}>{row.email || '—'}</td>
+                    <td className="site-admin__cell-num">{row.unitsCount}</td>
+                    <td className="site-admin__cell-num">{row.active ? 'Sim' : 'Não'}</td>
+                    <td className="site-admin__cell-actions">
+                      <button type="button" className="site-admin__ghost site-admin__ghost--sm" onClick={() => selectManager(row)}>Editar</button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -264,6 +330,6 @@ export default function SiteAdmin() {
           </form>
         </div>
       )}
-    </main>
+    </AdminShell>
   )
 }

@@ -142,6 +142,24 @@ def main() -> None:
     tunnel_proc = start_site_db_tunnel()
     if tunnel_proc is not None:
         os.environ["BOMFIM_SSH_TUNNEL_ACTIVE"] = "1"
+        time.sleep(0.5)
+
+    if os.getenv("BOMFIM_DATABASE_URL", "").strip():
+        ensure_script = ROOT / "scripts" / "dev" / "ensure_analytics_db.py"
+        if ensure_script.is_file():
+            proc = subprocess.run(
+                [sys.executable, str(ensure_script)],
+                cwd=ROOT,
+                timeout=180,
+                capture_output=True,
+                text=True,
+            )
+            if proc.stdout.strip():
+                print(proc.stdout.strip(), flush=True)
+            if proc.returncode != 0:
+                detail = (proc.stderr or proc.stdout or "falha desconhecida").strip()
+                print(f"Aviso: bomfim_analytics não preparado: {detail}", file=sys.stderr)
+
     try:
         if args.api_only:
             _run_api_only(args.host, args.port, args.reload)

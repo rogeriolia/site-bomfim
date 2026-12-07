@@ -1,0 +1,232 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ChevronDown, Eye, EyeOff } from 'lucide-react'
+import BrandMark from '../BrandMark.jsx'
+import { Button } from '../UI.jsx'
+import AdminDatabaseStatus from './AdminDatabaseStatus.jsx'
+import { ANALYTICS_TABLE_SECTIONS } from '../../data/adminAnalyticsTables.js'
+
+export const NAV_GROUPS = [
+  { id: 'site', label: 'Site', collapsible: false },
+  { id: 'bomfim_analytics', label: 'Analytics', collapsible: true },
+]
+
+const SITE_SECTIONS = [
+  { id: 'leads-kanban', label: 'Leads (Kanban)', group: 'site' },
+  { id: 'units', label: 'Unidades', group: 'site' },
+  { id: 'managers', label: 'Gerentes', group: 'site' },
+]
+
+const ANALYTICS_SECTIONS = [
+  { id: 'leads-list', label: 'Leads · resumo', group: 'bomfim_analytics' },
+  ...ANALYTICS_TABLE_SECTIONS.map(item => ({
+    id: item.id,
+    label: item.label,
+    group: 'bomfim_analytics',
+  })),
+]
+
+export const ADMIN_SECTIONS = [...SITE_SECTIONS, ...ANALYTICS_SECTIONS]
+
+function isAnalyticsSectionId(sectionId) {
+  return ANALYTICS_SECTIONS.some(s => s.id === sectionId)
+}
+
+export default function AdminShell({
+  enabled,
+  authed,
+  booting,
+  password,
+  setPassword,
+  onLogin,
+  section,
+  onSectionChange,
+  onLogout,
+  status,
+  error,
+  databases,
+  children,
+}) {
+  const [showPassword, setShowPassword] = useState(false)
+  const [analyticsOpen, setAnalyticsOpen] = useState(false)
+
+  useEffect(() => {
+    if (isAnalyticsSectionId(section)) {
+      setAnalyticsOpen(true)
+    }
+  }, [section])
+
+  if (booting) {
+    return (
+      <main className="site-admin-login" aria-busy="true">
+        <div className="site-admin-login__loader">
+          <BrandMark className="site-admin-login__brand-mark" />
+          <p className="site-admin-login__loader-text">Preparando o painel…</p>
+        </div>
+      </main>
+    )
+  }
+
+  if (!enabled) {
+    return (
+      <main className="site-admin-login">
+        <div className="site-admin-login__card site-admin-login__card--narrow">
+          <BrandMark className="site-admin-login__brand-mark site-admin-login__brand-mark--form" />
+          <h1 className="site-admin-login__title">Painel indisponível</h1>
+          <p className="site-admin-login__lead">
+            Configure <code>BOMFIM_ADMIN_PASSWORD</code> no <code>.env</code> e reinicie a API.
+          </p>
+          <Link to="/" className="site-admin-login__back">← Voltar ao site</Link>
+        </div>
+      </main>
+    )
+  }
+
+  if (!authed) {
+    return (
+      <main className="site-admin-login">
+        <div className="site-admin-login__frame">
+          <section
+            className="site-admin-login__intro"
+            style={{
+              backgroundImage: `linear-gradient(155deg, #0b1d33f0 0%, #10233bde 45%, #1a3050cc 100%), url(${JSON.stringify(`${import.meta.env.BASE_URL}assets/visuals-2026/11-armazenagem.webp`)})`,
+            }}
+          >
+            <BrandMark theme="on-dark" className="site-admin-login__brand-mark site-admin-login__brand-mark--intro" />
+            <p className="site-admin-login__kicker">Painel administrativo</p>
+            <h1 className="site-admin-login__hero-title">Gerencie o conteúdo do site Bomfim</h1>
+            <p className="site-admin-login__hero-text">
+              Unidades, gerentes e acompanhamento de leads em um só lugar — com acesso restrito à sua equipe.
+            </p>
+            <ul className="site-admin-login__bullets">
+              <li>Atualize unidades e contatos de gerência</li>
+              <li>Organize leads no funil comercial</li>
+              <li>Alterações refletem no site público</li>
+            </ul>
+          </section>
+
+          <section className="site-admin-login__card" aria-labelledby="admin-login-title">
+            <BrandMark className="site-admin-login__brand-mark site-admin-login__brand-mark--form" />
+            <h2 id="admin-login-title" className="site-admin-login__title">Entrar no painel</h2>
+            <p className="site-admin-login__lead">Informe a senha de administração fornecida à sua equipe.</p>
+
+            <form className="site-admin-login__form" onSubmit={onLogin}>
+              <div className="site-admin-login__password">
+                <label className="field-label" htmlFor="admin-password">
+                  Senha de acesso
+                </label>
+                <div className="site-admin-login__password-wrap">
+                  <input
+                    id="admin-password"
+                    className="field site-admin-login__password-input"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    placeholder="••••••••••••"
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="site-admin-login__password-toggle"
+                    onClick={() => setShowPassword(v => !v)}
+                    aria-pressed={showPassword}
+                    aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                  >
+                    {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+                  </button>
+                </div>
+              </div>
+              {error && (
+                <p className="site-admin-login__error" role="alert">
+                  {error}
+                </p>
+              )}
+              <Button type="submit" className="site-admin-login__submit">
+                Acessar painel
+              </Button>
+            </form>
+
+            <Link to="/" className="site-admin-login__back">← Voltar ao site público</Link>
+          </section>
+        </div>
+      </main>
+    )
+  }
+
+  return (
+    <div className="site-admin-app">
+      <aside className="site-admin__sidebar" aria-label="Menu do admin">
+        <div className="site-admin__sidebar-brand">
+          <BrandMark className="site-admin__sidebar-mark" />
+          <p className="site-admin__sidebar-title">Administração do site</p>
+        </div>
+        <nav className="site-admin__nav">
+          {NAV_GROUPS.map(group => {
+            const items = ADMIN_SECTIONS.filter(s => s.group === group.id)
+            const open = !group.collapsible || analyticsOpen
+            return (
+              <div
+                key={group.id}
+                className={`site-admin__nav-group${group.collapsible ? ' site-admin__nav-group--collapsible' : ''}${open ? ' is-open' : ''}`}
+              >
+                {group.collapsible ? (
+                  <button
+                    type="button"
+                    className="site-admin__nav-toggle"
+                    aria-expanded={open}
+                    onClick={() => setAnalyticsOpen(v => !v)}
+                  >
+                    <span className="site-admin__nav-label">{group.label}</span>
+                    <ChevronDown size={16} aria-hidden="true" className="site-admin__nav-chevron" />
+                  </button>
+                ) : (
+                  <p className="site-admin__nav-label">{group.label}</p>
+                )}
+                {open && items.map(item => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={section === item.id ? 'is-active' : ''}
+                    aria-current={section === item.id ? 'page' : undefined}
+                    onClick={() => onSectionChange(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )
+          })}
+        </nav>
+        <AdminDatabaseStatus databases={databases} />
+        <div className="site-admin__sidebar-foot">
+          <Link to="/" className="site-admin__link">Site público</Link>
+          <button type="button" className="site-admin__ghost" onClick={onLogout}>Sair</button>
+        </div>
+      </aside>
+
+      <main className="site-admin site-admin--app">
+        <header className="site-admin__header">
+          <div>
+            <h1 className="heading text-3xl">
+              {ADMIN_SECTIONS.find(s => s.id === section)?.label || 'Admin'}
+            </h1>
+            <p className="site-admin__muted">
+              {(() => {
+                const analytics = databases?.find(d => d.key === 'analytics' && d.connected)
+                return analytics
+                  ? `${analytics.name} · ${analytics.recordCount ?? 0} leads`
+                  : 'Sessão segura'
+              })()}
+            </p>
+          </div>
+        </header>
+
+        {status && <p className="site-admin__status" role="status">{status}</p>}
+        {error && <p className="site-admin__error" role="alert">{error}</p>}
+
+        {children}
+      </main>
+    </div>
+  )
+}

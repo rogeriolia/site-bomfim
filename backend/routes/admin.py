@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import re
 from typing import Any
+from urllib.parse import urlparse
 
 from email_validator import EmailNotValidError, validate_email
 from fastapi import APIRouter, Depends, Request
@@ -18,6 +19,8 @@ from backend.admin_auth import (
     verify_admin_password,
     verify_session_token,
 )
+from backend.config import get_settings
+from backend.db import db_connection
 from backend.db_site import site_db_connection
 from backend.validators import clean_value
 
@@ -307,3 +310,73 @@ async def update_unidade(request: Request, _: None = Depends(require_admin)) -> 
             return _json(409, {"success": False, "message": "Código de unidade já existe."})
         return _json(503, {"success": False, "message": "Não foi possível salvar."})
     return _json(200, {"success": True})
+
+
+def _database_name_from_url(url: str) -> str | None:
+    if not url.strip():
+        return None
+    name = urlparse(url).path.lstrip("/").split("?")[0]
+    return name or None
+
+
+@router.get("/api/admin/status.php")
+def admin_status(_admin: None = Depends(require_admin)) -> JSONResponse:
+    settings = get_settings()
+    analytics: dict[str, Any] = {
+        "key": "analytics",
+        "name": "bomfim_analytics",
+        "purpose": "Leads e telemetria",
+        "configured": bool(settings.bomfim_database_url.strip()),
+        "connected": False,
+        "recordCount": None,
+        "recordLabel": "leads",
+    }
+    site_db: dict[str, Any] = {
+        "key": "site",
+        "name": "site",
+        "purpose": "Unidades e gerentes",
+        "configured": bool(settings.bomfim_site_database_url.strip()),
+        "connected": False,
+        "recordCount": None,
+        "recordLabel": "unidades",
+    }
+
+    expected_analytics = _database_name_from_url(settings.bomfim_database_url)
+    if expected_analytics:
+        analytics["name"] = expected_analytics
+
+    expected_site = _database_name_from_url(settings.bomfim_site_database_url)
+    if expected_site:
+        site_db["name"] = expected_site
+
+    if analytics["configured"]:
+        try:
+            with db_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT current_database() AS db")
+                    row = cur.fetchone()
+                    analytics["name"] = row["db"]
+                    cur.execute(
+                        "SELECT COUNT(*)::int AS n FROM bomfim_leads WHERE NOT test_mode"
+                    )
+                    analytics["recordCount"] = int(cur.fetchone()["n"])
+                    analytics["connected"] = True
+        except Exception:
+            logger.exception("admin status analytics db")
+            analytics["connected"] = False
+
+    if site_db["configured"]:
+        try:
+            with site_db_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT current_database() AS db")
+                    row = cur.fetchone()
+                    site_db["name"] = row["db"]
+                    cur.execute("SELECT COUNT(*)::int AS n FROM unidade")
+                    site_db["recordCount"] = int(cur.fetchone()["n"])
+                    site_db["connected"] = True
+        except Exception:
+            logger.exception("admin status site db")
+            site_db["connected"] = False
+
+    return _json(200, {"success": True, "databases": [analytics, site_db]})

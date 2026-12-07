@@ -98,7 +98,22 @@ img { display: block; max-width: 100%; }
 .text-\[var\(--muted\)\] { color: var(--muted); }
 .text-\[var\(--subtle\)\] { color: var(--subtle); }
 .logo-white { filter: brightness(0) invert(1); }
-.site-header .site-header__brand-logo, .site-header .site-header__drawer-logo { width: 148px; height: auto; aspect-ratio: 2169 / 725; object-fit: contain; }
+.bomfim-brand-mark {
+  display: block;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: left center;
+}
+.bomfim-brand-mark--signature {
+  width: min(160px, 44vw);
+  height: auto;
+}
+.bomfim-brand-mark--compact {
+  width: min(148px, 40vw);
+  height: auto;
+}
+.site-header .site-header__brand-logo, .site-header .site-header__drawer-logo { width: 148px; height: auto; object-fit: contain; }
 @media (max-width: 575px) { .site-header .site-header__brand-logo, .site-header .site-header__drawer-logo { width: 128px; height: auto; } }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .reference-crop { position: relative; overflow: hidden; }
@@ -318,6 +333,7 @@ img { display: block; max-width: 100%; }
 .scroll-entered { animation: section-enter 240ms var(--motion-ease) backwards; }
 @keyframes section-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .page-surface { min-height: 65svh; }
+.page-surface--admin { min-height: 100svh; }
 .page-surface main > :first-child h1 { animation: page-arrive 160ms var(--motion-ease); }
 .page-surface--home main > :first-child h1 { animation-duration: 200ms; }
 @keyframes page-arrive { from { transform: translateY(4px); } to { transform: translateY(0); } }
