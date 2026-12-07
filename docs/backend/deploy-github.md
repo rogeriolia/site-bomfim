@@ -18,10 +18,15 @@ A cada deploy, `post-deploy.sh` roda `sync-env-from-db-vars.sh`, que **completa*
 
 ## Dia a dia (após configuração única)
 
-1. **`git push origin main`** (ou merge na `main`).
-2. Aguarde **Actions → Deploy site + API** ficar verde.
-3. Valide o site em `https://site-bomfim.4lia.com.br/site-bomfim/` (Vultr).
-4. **Só mudou `.env` no servidor?** Não precisa push de código: **Actions → Reiniciar API (ler .env)**.
+**Opção A — GitHub Actions (automático no push):**
+
+1. Configure secrets uma vez: `powershell -File scripts/local/setup-github-deploy-secrets.ps1` (após `gh auth login`).
+2. **`git push origin main`** → **Actions → Deploy site + API** (bootstrap na VPS, igual `npm run deploy`).
+
+**Opção B — PC (se Actions falhar):** `npm run deploy` após o push.
+
+3. Valide em `https://site-bomfim.4lia.com.br/site-bomfim/` (requer DNS `site-bomfim` → IP da VPS).
+4. **Só mudou `.env` no servidor?** **Actions → Reiniciar API (ler .env)** ou `systemctl restart bomfim-site-api`.
 
 Não é necessário alterar secrets, nginx, systemd ou permissões a cada push — o workflow roda build → SCP → `post-deploy.sh` (venv, permissões `www-data`, systemd, restart).
 

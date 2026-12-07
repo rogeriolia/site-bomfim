@@ -144,7 +144,8 @@ def main() -> None:
         os.environ["BOMFIM_SSH_TUNNEL_ACTIVE"] = "1"
         time.sleep(0.5)
 
-    if os.getenv("BOMFIM_DATABASE_URL", "").strip():
+    # Dev: prepara bomfim_analytics local. Produção (--api-only) usa post-deploy.sh.
+    if not args.api_only and os.getenv("BOMFIM_DATABASE_URL", "").strip():
         ensure_script = ROOT / "scripts" / "dev" / "ensure_analytics_db.py"
         if ensure_script.is_file():
             proc = subprocess.run(

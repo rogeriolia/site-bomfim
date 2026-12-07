@@ -1,5 +1,4 @@
-# Deploy apenas do repositório site-bomfim → /opt/site-bomfim (fixo no env abaixo).
-# Não toca /opt/bomfim nem o repositório bomfim.
+# Deploy site-bomfim → /opt/site-bomfim (mesmo bootstrap que npm run deploy).
 name: Deploy site + API
 
 on:
@@ -12,14 +11,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
-    env:
-      DEPLOY_PATH: /opt/site-bomfim
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: Validar secrets SSH
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -33,7 +27,7 @@ jobs:
             label="${pair#*:}"
             eval "val=\$$var"
             if [ -z "$val" ]; then
-              echo "::error::Secret ausente: $label"
+              echo "::error::Secret ausente: $label — rode scripts/local/setup-github-deploy-secrets.ps1 no PC"
               failed=1
             fi
           done
@@ -42,38 +36,7 @@ jobs:
             exit 1
           fi
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: npm
-
-      - name: Instalar zip (galeria no build)
-        run: sudo apt-get update && sudo apt-get install -y zip
-
-      - name: Build frontend
-        run: npm ci && npm run build
-
-      - name: Empacotar release
-        run: |
-          tar czf release.tgz \
-            dist backend run.py requirements.txt .htaccess \
-            api scripts/server deploy
-
-      - name: Enviar release ao servidor
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.SSH_PORT != '' && secrets.SSH_PORT || '22' }}
-          source: "release.tgz"
-          target: ${{ env.DEPLOY_PATH }}
-          overwrite: true
-          timeout: 120s
-          command_timeout: 30m
-
-      - name: Extrair e pós-deploy
+      - name: Bootstrap na VPS
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -84,10 +47,8 @@ jobs:
           command_timeout: 30m
           script: |
             set -e
-            mkdir -p "${{ env.DEPLOY_PATH }}"
-            cd "${{ env.DEPLOY_PATH }}"
-            tar xzf release.tgz
-            rm -f release.tgz
-            test -f deploy/systemd/bomfim-site-api.service.example
-            chmod +x scripts/server/*.sh
-            bash scripts/server/post-deploy.sh
+            curl -fsSL https://raw.githubusercontent.com/rogeriolia/site-bomfim/main/scripts/server/bootstrap-from-github.sh -o /tmp/bootstrap-site-bomfim.sh
+            bash /tmp/bootstrap-site-bomfim.sh
+            if [[ -x /opt/site-bomfim/scripts/server/sync-nginx.sh ]]; then
+              bash /opt/site-bomfim/scripts/server/sync-nginx.sh || true
+            fi
