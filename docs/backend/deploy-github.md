@@ -25,7 +25,7 @@ A cada deploy, `post-deploy.sh` roda `sync-env-from-db-vars.sh`, que **completa*
 
 **Opção B — PC (se Actions falhar):** `npm run deploy` após o push.
 
-3. Valide em `https://site-bomfim.4lia.com.br/site-bomfim/` (requer DNS `site-bomfim` → IP da VPS).
+3. Valide em `https://bomfim-v2.4lia.com.br/site-bomfim/` (DNS `bomfim-v2` → **177.153.59.252**; nginx: `deploy/nginx/bomfim-v2.4lia.com.br.conf.example`).
 4. **Só mudou `.env` no servidor?** **Actions → Reiniciar API (ler .env)** ou `systemctl restart bomfim-site-api`.
 
 Não é necessário alterar secrets, nginx, systemd ou permissões a cada push — o workflow roda build → SCP → `post-deploy.sh` (venv, permissões `www-data`, systemd, restart).
@@ -44,7 +44,7 @@ Faça isso **uma vez** (ou quando mudar servidor/chave). Depois use apenas o flu
 
 | Secret | Obrigatório | Valor |
 |--------|-------------|--------|
-| `SSH_HOST` | Sim | IP ou hostname do Vultr |
+| `SSH_HOST` | Sim | IP KingHost (**177.153.59.252**) ou hostname |
 | `SSH_USER` | Sim | em geral `root` |
 | `SSH_PRIVATE_KEY` | Sim | chave privada completa |
 | `SSH_PORT` | Não | padrão `22` |
@@ -53,7 +53,11 @@ O destino **`/opt/site-bomfim`** está fixo no workflow — **não** é preciso 
 
 Passo a passo da chave: [deploy-ssh-github.md](./deploy-ssh-github.md).
 
-### 2. Servidor Vultr
+### 2. Servidor KingHost (SSH)
+
+Instale a chave pública antes do primeiro deploy: `scripts/local/install-deploy-key-kinghost.ps1` (senha SSH do painel) ou cole `~/.ssh/site_bomfim_deploy.pub` em `root@177.153.59.252` → `authorized_keys`. Se a porta 22 der timeout, libere SSH no firewall KingHost e confirme o usuário (nem sempre é `root`).
+
+### 2b. Pasta e ambiente
 
 ```bash
 sudo mkdir -p /opt/site-bomfim
@@ -69,8 +73,9 @@ Ordem sugerida:
 1. **PC:** `ssh -i ~/.ssh/site_bomfim_deploy root@SEU_IP "echo ok"`
 2. **GitHub:** secrets acima
 3. **Actions:** *Deploy site + API* → Run workflow (ou [bootstrap](#bootstrap-imediato-no-vultr-sem-actions) no Vultr)
-4. **nginx (uma vez):** `deploy/nginx/site-bomfim.4lia.com.br.conf.example`
-5. **KingHost (se URL final for `www.4lia.com.br`):** copiar `dist/` + `.htaccess`; proxy `/api/` para a VPS
+4. **nginx (uma vez):** `deploy/nginx/bomfim-v2.4lia.com.br.conf.example` + `certbot certonly` para `bomfim-v2.4lia.com.br`
+5. **Bancos:** no servidor, `sudo -u postgres psql -c '\l'` deve listar `site` e `bomfim_analytics`. Se faltar, rode `bash scripts/server/migrate-postgres-from-vultr.sh` (com chave que acessa o Vultr antigo).
+6. **Espelho `www.4lia.com.br` (opcional):** copiar `dist/` + `.htaccess`; proxy `/api/` para este host
 
 O `post-deploy.sh` instala a unit `bomfim-site-api` na primeira vez, ajusta dono `www-data` e reinicia a API.
 
@@ -99,7 +104,7 @@ Build com base `/site-bomfim/` ([`vite.config.js`](../../vite.config.js)):
 - Estáticos: **`/opt/site-bomfim/dist/`** + `.htaccess` deste repo.
 - Proxy: `/site-bomfim/api/` → `127.0.0.1:5183/api/` (ou porta do `.env`).
 
-Exemplo nginx na VPS: [`deploy/nginx/site-bomfim.4lia.com.br.conf.example`](../../deploy/nginx/site-bomfim.4lia.com.br.conf.example).
+Exemplo nginx: [`deploy/nginx/bomfim-v2.4lia.com.br.conf.example`](../../deploy/nginx/bomfim-v2.4lia.com.br.conf.example) (legado Vultr: `site-bomfim.4lia.com.br.conf.example`).
 
 Não edite vhosts ou units do app em **`/opt/bomfim`** por causa deste deploy.
 

@@ -21,7 +21,9 @@ from backend.admin_auth import (
 )
 from backend.config import get_settings
 from backend.db import db_connection
-from backend.db_site import site_db_connection
+from backend.db_backend import count_expr, current_database_sql
+from backend.db_site import site_db_connection, site_dialect
+from backend.sql_compat import gerentes_list_sql
 from backend.validators import clean_value
 
 logger = logging.getLogger(__name__)
@@ -126,17 +128,11 @@ def admin_logout(request: Request) -> JSONResponse:
 
 @router.get("/api/admin/gerentes.php")
 def list_gerentes(_: None = Depends(require_admin)) -> JSONResponse:
-    sql = """
-        SELECT g.*, count(u.id)::int AS units_count
-        FROM gerente g
-        LEFT JOIN unidade u ON u.gerente_id = g.id
-        GROUP BY g.id
-        ORDER BY g.nome
-    """
+    mysql = site_dialect() == "mysql"
     try:
         with site_db_connection() as conn:
             with conn.cursor() as cur:
-                cur.execute(sql)
+                cur.execute(gerentes_list_sql(mysql))
                 rows = cur.fetchall()
     except Exception:
         logger.exception("admin list gerentes")
@@ -159,18 +155,29 @@ async def create_gerente(request: Request, _: None = Depends(require_admin)) -> 
     cargo = clean_value(body.get("title"), 120) or "Gerência da unidade"
     telefone = clean_value(body.get("phone"), 40) or None
     ativo = body.get("active") is not False
+    mysql = site_dialect() == "mysql"
     try:
         with site_db_connection() as conn:
             with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    INSERT INTO gerente (nome, email, telefone, cargo, ativo)
-                    VALUES (%s, %s, %s, %s, %s)
-                    RETURNING id
-                    """,
-                    (nome, email, telefone, cargo, ativo),
-                )
-                new_id = cur.fetchone()["id"]
+                if mysql:
+                    cur.execute(
+                        """
+                        INSERT INTO gerente (nome, email, telefone, cargo, ativo)
+                        VALUES (%s, %s, %s, %s, %s)
+                        """,
+                        (nome, email, telefone, cargo, ativo),
+                    )
+                    new_id = int(cur.lastrowid)
+                else:
+                    cur.execute(
+                        """
+                        INSERT INTO gerente (nome, email, telefone, cargo, ativo)
+                        VALUES (%s, %s, %s, %s, %s)
+                        RETURNING id
+                        """,
+                        (nome, email, telefone, cargo, ativo),
+                    )
+                    new_id = int(cur.fetchone()["id"])
             conn.commit()
     except Exception as exc:
         logger.exception("admin create gerente")
@@ -207,11 +214,10 @@ async def update_gerente(request: Request, _: None = Depends(require_admin)) -> 
                     UPDATE gerente
                     SET nome = %s, email = %s, telefone = %s, cargo = %s, ativo = %s
                     WHERE id = %s
-                    RETURNING id
                     """,
                     (nome, email, telefone, cargo, ativo, gerente_id),
                 )
-                if not cur.fetchone():
+                if cur.rowcount == 0:
                     return _json(404, {"success": False, "message": "Gerente não encontrado."})
             conn.commit()
     except Exception as exc:
@@ -284,7 +290,6 @@ async def update_unidade(request: Request, _: None = Depends(require_admin)) -> 
                     SET codigo = %s, nome = %s, estado = %s, uf = %s, endereco = %s,
                         telefone = %s, imagem = %s, hub = %s, ordem = %s, ativo = %s, gerente_id = %s
                     WHERE id = %s
-                    RETURNING id
                     """,
                     (
                         codigo,
@@ -301,7 +306,7 @@ async def update_unidade(request: Request, _: None = Depends(require_admin)) -> 
                         unidade_id,
                     ),
                 )
-                if not cur.fetchone():
+                if cur.rowcount == 0:
                     return _json(404, {"success": False, "message": "Unidade não encontrada."})
             conn.commit()
     except Exception as exc:
@@ -349,15 +354,16 @@ def admin_status(_admin: None = Depends(require_admin)) -> JSONResponse:
     if expected_site:
         site_db["name"] = expected_site
 
+    analytics_url = settings.bomfim_database_url
     if analytics["configured"]:
         try:
             with db_connection() as conn:
                 with conn.cursor() as cur:
-                    cur.execute("SELECT current_database() AS db")
+                    cur.execute(current_database_sql(analytics_url))
                     row = cur.fetchone()
                     analytics["name"] = row["db"]
                     cur.execute(
-                        "SELECT COUNT(*)::int AS n FROM bomfim_leads WHERE NOT test_mode"
+                        f"SELECT {count_expr(analytics_url)} AS n FROM bomfim_leads WHERE NOT test_mode"
                     )
                     analytics["recordCount"] = int(cur.fetchone()["n"])
                     analytics["connected"] = True
@@ -365,14 +371,15 @@ def admin_status(_admin: None = Depends(require_admin)) -> JSONResponse:
             logger.exception("admin status analytics db")
             analytics["connected"] = False
 
+    site_url = settings.bomfim_site_database_url
     if site_db["configured"]:
         try:
             with site_db_connection() as conn:
                 with conn.cursor() as cur:
-                    cur.execute("SELECT current_database() AS db")
+                    cur.execute(current_database_sql(site_url))
                     row = cur.fetchone()
                     site_db["name"] = row["db"]
-                    cur.execute("SELECT COUNT(*)::int AS n FROM unidade")
+                    cur.execute(f"SELECT {count_expr(site_url)} AS n FROM unidade")
                     site_db["recordCount"] = int(cur.fetchone()["n"])
                     site_db["connected"] = True
         except Exception:

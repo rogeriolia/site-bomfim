@@ -9,7 +9,10 @@
     "build": "node scripts/build-team-gallery.mjs && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "api": "python run.py --api-only",
-    "deploy": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/publish-vultr.ps1"
+    "deploy": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/publish-production.ps1",
+    "test:ssh": "python scripts/local/probe-kinghost-ssh.py",
+    "scan:ssh-ports": "python scripts/local/scan-ssh-ports.py",
+    "deploy:kinghost": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/deploy-kinghost.ps1"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

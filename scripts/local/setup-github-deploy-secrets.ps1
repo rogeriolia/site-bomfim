@@ -33,7 +33,7 @@ if (-not $SshHost) {
     }
   }
 }
-if (-not $SshHost) { $SshHost = "216.128.169.75" }
+if (-not $SshHost) { $SshHost = "177.153.59.252" }
 
 if (-not (Test-Path $KeyPath)) {
   Write-Error "Chave nao encontrada: $KeyPath"

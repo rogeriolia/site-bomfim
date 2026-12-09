@@ -49,6 +49,9 @@ jobs:
             set -e
             curl -fsSL https://raw.githubusercontent.com/rogeriolia/site-bomfim/main/scripts/server/bootstrap-from-github.sh -o /tmp/bootstrap-site-bomfim.sh
             bash /tmp/bootstrap-site-bomfim.sh
+            if [[ -x /opt/site-bomfim/scripts/server/sync-nginx-bomfim-v2.sh ]]; then
+              bash /opt/site-bomfim/scripts/server/sync-nginx-bomfim-v2.sh || true
+            fi
             if [[ -x /opt/site-bomfim/scripts/server/sync-nginx.sh ]]; then
               bash /opt/site-bomfim/scripts/server/sync-nginx.sh || true
             fi

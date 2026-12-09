@@ -12,7 +12,8 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from backend.config import get_settings
-from backend.db import db_connection, json_param
+from backend.db import analytics_dialect, db_connection, json_param
+from backend.sql_compat import insert_conversion_event_sql, insert_lead_sql, upsert_session_sql
 from backend.origin_auth import request_origin_allowed
 from backend.email import send_bomfim_email
 from backend.validators import clean_value, esc, filter_utm, valid_uuid_v4, digits_only
@@ -222,40 +223,21 @@ async def post_lead(request: Request) -> JSONResponse:
         phone=phone,
     )
 
+    mysql = analytics_dialect() == "mysql"
     try:
         with db_connection() as conn:
             with conn.cursor() as cur:
                 if session_id:
                     cur.execute(
-                        """
-                        INSERT INTO bomfim_sessions(session_id, first_path, last_path, utm)
-                        VALUES (%s, %s, %s, %s::jsonb)
-                        ON CONFLICT(session_id) DO UPDATE SET
-                            last_path = EXCLUDED.last_path,
-                            last_seen = NOW()
-                        """,
+                        upsert_session_sql(mysql),
                         (session_id, page_path, page_path, json_param(utm)),
                     )
                     cur.execute(
-                        """
-                        INSERT INTO bomfim_events(session_id, page_path, event_type, payload)
-                        VALUES (%s, %s, 'conversion', %s::jsonb)
-                        ON CONFLICT DO NOTHING
-                        """,
+                        insert_conversion_event_sql(mysql),
                         (session_id, page_path, json_param({"requestId": request_id})),
                     )
                 cur.execute(
-                    """
-                    INSERT INTO bomfim_leads(
-                        request_id, session_id, page_path, kind, name, company, phone, email,
-                        origin, origin_cep, destination, destination_cep, test_mode, details, utm
-                    ) VALUES (
-                        %s, %s, %s, %s, %s, %s, %s, %s,
-                        %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb
-                    )
-                    ON CONFLICT(request_id) DO UPDATE SET request_id = EXCLUDED.request_id
-                    RETURNING id, notification_status, client_receipt_status
-                    """,
+                    insert_lead_sql(mysql),
                     (
                         request_id,
                         session_id,
@@ -274,8 +256,19 @@ async def post_lead(request: Request) -> JSONResponse:
                         json_param(utm),
                     ),
                 )
-                lead = cur.fetchone()
-                lead_id = int(lead["id"])
+                if mysql:
+                    lead_id = int(cur.lastrowid)
+                    cur.execute(
+                        """
+                        SELECT id, notification_status, client_receipt_status
+                        FROM bomfim_leads WHERE id = %s
+                        """,
+                        (lead_id,),
+                    )
+                    lead = cur.fetchone()
+                else:
+                    lead = cur.fetchone()
+                    lead_id = int(lead["id"])
                 cur.execute(
                     """
                     INSERT INTO bomfim_lead_status_history (lead_id, status)

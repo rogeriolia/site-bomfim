@@ -17,19 +17,18 @@ O terminal mostra o endereço do site (**http://localhost:5173/**). `Ctrl+C` enc
 
 Só a API (produção/local): `python run.py --api-only`.
 
-`npm run build` gera a versão estática em `dist/`. **Deploy em produção (Vultr):** `git push origin main` e depois **`npm run deploy`** (usa a chave `~/.ssh/site_bomfim_deploy` e o IP do `.env`). Não depende de secrets no GitHub Actions. URL: `https://site-bomfim.4lia.com.br/site-bomfim/`. Detalhes: [`docs/backend/deploy-github.md`](docs/backend/deploy-github.md).
+`npm run build` gera a versão estática em `dist/`. **Produção (KingHost + MySQL):** `npm run deploy:kinghost` após configurar SSH no `.env`. URL: `https://bomfim-v2.4lia.com.br/site-bomfim/`. Guia: [`docs/backend/deploy-kinghost-mysql.md`](docs/backend/deploy-kinghost-mysql.md).
 
 ## URL provisória
 
 O build de produção usa a base `/site-bomfim/`. A URL de testes é
 `https://www.4lia.com.br/site-bomfim/`.
 
-No servidor Vultr, o deploy vai para **`/opt/site-bomfim`** (GitHub Actions ou
-`scripts/server/bootstrap-from-github.sh`). URL de pré-visualização na VPS:
-`https://site-bomfim.4lia.com.br/site-bomfim/` (nginx em
-`deploy/nginx/site-bomfim.4lia.com.br.conf.example`). A URL pública
-`https://www.4lia.com.br/site-bomfim/` está na **KingHost** — sincronize `dist/`
-e `.htaccess` para lá quando for publicar.
+O deploy vai para **`/opt/site-bomfim`** no servidor **177.153.59.252** (GitHub Actions ou
+`scripts/server/bootstrap-from-github.sh`). URL principal:
+`https://bomfim-v2.4lia.com.br/site-bomfim/` (nginx em
+`deploy/nginx/bomfim-v2.4lia.com.br.conf.example`). O espelho
+`https://www.4lia.com.br/site-bomfim/` pode receber `dist/` + `.htaccess` separadamente.
 
 O arquivo `.htaccess` da raiz serve `dist/index.html`, mapeia
 `/site-bomfim/assets/*` para `dist/assets/*` e encaminha URLs internas do

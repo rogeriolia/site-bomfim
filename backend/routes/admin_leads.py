@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
 from backend.admin_auth import require_admin
-from backend.db import db_connection
+from backend.db import analytics_dialect, db_connection
 
 logger = logging.getLogger(__name__)
 
@@ -220,15 +220,33 @@ async def patch_lead_status(
                     "UPDATE bomfim_leads SET pipeline_status = %s WHERE id = %s",
                     (status, lead_id),
                 )
+                mysql = analytics_dialect() == "mysql"
                 cur.execute(
                     """
                     INSERT INTO bomfim_lead_status_history (lead_id, status)
                     VALUES (%s, %s)
-                    RETURNING changed_at
                     """,
                     (lead_id, status),
                 )
-                changed = cur.fetchone()
+                if mysql:
+                    cur.execute(
+                        """
+                        SELECT changed_at FROM bomfim_lead_status_history
+                        WHERE id = %s
+                        """,
+                        (cur.lastrowid,),
+                    )
+                    changed = cur.fetchone()
+                else:
+                    cur.execute(
+                        """
+                        SELECT changed_at FROM bomfim_lead_status_history
+                        WHERE lead_id = %s AND status = %s
+                        ORDER BY id DESC LIMIT 1
+                        """,
+                        (lead_id, status),
+                    )
+                    changed = cur.fetchone()
                 cur.execute(LEAD_DETAIL_SQL, (lead_id,))
                 row = cur.fetchone()
                 cur.execute(HISTORY_SQL, (lead_id,))

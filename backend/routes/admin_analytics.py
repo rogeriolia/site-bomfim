@@ -10,7 +10,9 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
 from backend.admin_auth import require_admin
+from backend.config import get_settings
 from backend.db import db_connection
+from backend.db_backend import count_expr
 
 logger = logging.getLogger(__name__)
 
@@ -112,14 +114,15 @@ def analytics_catalog_or_rows(
         limit = 100
 
     meta = ANALYTICS_TABLES[table]
-    sql = f'SELECT * FROM "{table}" ORDER BY {meta["orderBy"]} LIMIT %s'
+    url = get_settings().bomfim_database_url
+    sql = f"SELECT * FROM {table} ORDER BY {meta['orderBy']} LIMIT %s"
 
     try:
         with db_connection() as conn:
             with conn.cursor() as cur:
                 cur.execute(sql, (limit,))
                 rows = cur.fetchall()
-                cur.execute(f'SELECT COUNT(*)::int AS n FROM "{table}"')
+                cur.execute(f"SELECT {count_expr(url)} AS n FROM {table}")
                 total = int(cur.fetchone()["n"])
     except Exception:
         logger.exception("admin analytics table read: %s", table)

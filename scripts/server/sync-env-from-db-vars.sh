@@ -30,26 +30,41 @@ def has_active(key: str) -> bool:
 
 
 changed = False
-user = get("DB_USER") or "postgres"
+engine = get("BOMFIM_DB_ENGINE").lower()
+port = get("DB_PORT") or ("3306" if engine == "mysql" else "5432")
+if not engine:
+    engine = "mysql" if port == "3306" else "postgres"
+user = get("DB_USER") or ("root" if engine == "mysql" else "postgres")
 password = get("DB_PASSWORD")
-port = get("DB_PORT") or "5432"
+host = get("DB_HOST") or "127.0.0.1"
+
+
+def make_url(dbname: str) -> str:
+    auth = f"{user}:{quote_plus(password)}"
+    if engine == "mysql":
+        return f"mysql+pymysql://{auth}@{host}:{port}/{dbname}"
+    return f"postgresql://{auth}@{host}:{port}/{dbname}"
+
 
 if not has_active("BOMFIM_SITE_DATABASE_URL"):
-    dbname = get("DB_NAME") or "site"
+    dbname = get("DB_NAME") or ("bomfim_v2" if engine == "mysql" else "site")
     if not password:
         print("skip: DB_PASSWORD ausente", file=sys.stderr)
         sys.exit(0)
-    url = f"postgresql://{user}:{quote_plus(password)}@127.0.0.1:{port}/{dbname}"
+    url = make_url(dbname)
     text = text.rstrip() + f"\n\nBOMFIM_SITE_DATABASE_URL={url}\n"
     changed = True
 
 if not has_active("BOMFIM_DATABASE_URL"):
     text = re.sub(r"^#\s*BOMFIM_DATABASE_URL=.*\n?", "", text, flags=re.M)
-    analytics_db = get("BOMFIM_ANALYTICS_DB_NAME") or "bomfim_analytics"
+    if engine == "mysql":
+        analytics_db = get("DB_NAME") or get("BOMFIM_ANALYTICS_DB_NAME") or "bomfim_v2"
+    else:
+        analytics_db = get("BOMFIM_ANALYTICS_DB_NAME") or "bomfim_analytics"
     if not password:
         print("skip: DB_PASSWORD ausente (analytics)", file=sys.stderr)
     else:
-        url = f"postgresql://{user}:{quote_plus(password)}@127.0.0.1:{port}/{analytics_db}"
+        url = make_url(analytics_db)
         text = text.rstrip() + f"\n\nBOMFIM_DATABASE_URL={url}\n"
         changed = True
 
@@ -57,10 +72,11 @@ if not has_active("BOMFIM_SKIP_SSH_TUNNEL"):
     text = text.rstrip() + "\nBOMFIM_SKIP_SSH_TUNNEL=1\n"
     changed = True
 
-if get("BOMFIM_SITE_ORIGIN").endswith("/site-bomfim"):
+origin = get("BOMFIM_SITE_ORIGIN")
+if origin.endswith("/site-bomfim") or origin == "https://site-bomfim.4lia.com.br":
     text = re.sub(
         r"^BOMFIM_SITE_ORIGIN=.*$",
-        "BOMFIM_SITE_ORIGIN=https://site-bomfim.4lia.com.br",
+        "BOMFIM_SITE_ORIGIN=https://bomfim-v2.4lia.com.br",
         text,
         flags=re.M,
     )
@@ -68,7 +84,7 @@ if get("BOMFIM_SITE_ORIGIN").endswith("/site-bomfim"):
 
 if changed:
     p.write_text(text, encoding="utf-8")
-    print("ok: .env sincronizado (URLs Postgres)")
+    print(f"ok: .env sincronizado (URLs {engine})")
 else:
     print("ok: .env já tinha BOMFIM_SITE_DATABASE_URL e BOMFIM_DATABASE_URL")
 PY

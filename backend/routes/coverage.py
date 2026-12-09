@@ -9,7 +9,8 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from backend.config import get_settings
-from backend.db import db_connection, json_param
+from backend.db import analytics_dialect, db_connection, json_param
+from backend.sql_compat import coverage_city_sql, coverage_insert_sql
 from backend.validators import digits_only, normalize_landing_path, valid_uuid_v4
 
 logger = logging.getLogger(__name__)
@@ -69,6 +70,7 @@ async def post_coverage_check(request: Request) -> JSONResponse:
     query_type = "cep" if len(cep) == 8 else "city"
     query_value = cep if query_type == "cep" else city
 
+    mysql = analytics_dialect() == "mysql"
     try:
         with db_connection() as conn:
             with conn.cursor() as cur:
@@ -84,16 +86,7 @@ async def post_coverage_check(request: Request) -> JSONResponse:
                         (cep,),
                     )
                 else:
-                    cur.execute(
-                        """
-                        SELECT city, uf, unit_code, availability
-                        FROM bomfim_coverage_base
-                        WHERE uf = %s AND lower(unaccent(city)) = lower(unaccent(%s))
-                        ORDER BY availability = 'standard' DESC
-                        LIMIT 20
-                        """,
-                        (uf, city),
-                    )
+                    cur.execute(coverage_city_sql(mysql), (uf, city))
                 rows = cur.fetchall()
 
                 if not rows:
@@ -108,11 +101,7 @@ async def post_coverage_check(request: Request) -> JSONResponse:
                 unit_codes = list(dict.fromkeys(r["unit_code"] for r in rows))
 
                 cur.execute(
-                    """
-                    INSERT INTO bomfim_coverage_checks(
-                        session_id, page_path, query_type, query_value, uf, coverage_status, unit_codes
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s::jsonb)
-                    """,
+                    coverage_insert_sql(mysql),
                     (
                         session_id,
                         path,

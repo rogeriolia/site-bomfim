@@ -6,7 +6,7 @@ Se no servidor **só existe `.env`**, o job falha em **Enviar release ao servido
 
 | Secret | Valor (exemplo Vultr root) |
 |--------|----------------------------|
-| `SSH_HOST` | IP público do Vultr |
+| `SSH_HOST` | IP público KingHost (**177.153.59.252**) |
 | `SSH_USER` | `root` |
 | `SSH_PRIVATE_KEY` | chave **privada** completa (veja abaixo) |
 

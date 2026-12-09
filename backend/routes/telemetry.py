@@ -10,7 +10,8 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from backend.config import get_settings
-from backend.db import db_connection, json_param
+from backend.db import analytics_dialect, db_connection, json_param
+from backend.sql_compat import telemetry_event_sql, telemetry_session_sql
 from backend.validators import (
     TELEMETRY_TYPES,
     clean_value,
@@ -98,21 +99,12 @@ async def post_telemetry(request: Request) -> JSONResponse:
     if "scrollDepth" in payload:
         scroll_depth = max(0, min(100, int(payload["scrollDepth"])))
 
+    mysql = analytics_dialect() == "mysql"
     try:
         with db_connection() as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    """
-                    INSERT INTO bomfim_sessions(session_id, first_path, last_path, referrer_host, utm)
-                    VALUES (%s, %s, %s, %s, %s::jsonb)
-                    ON CONFLICT(session_id) DO UPDATE SET
-                        last_path = EXCLUDED.last_path,
-                        last_seen = NOW(),
-                        utm = CASE
-                            WHEN bomfim_sessions.utm = '{}'::jsonb THEN EXCLUDED.utm
-                            ELSE bomfim_sessions.utm
-                        END
-                    """,
+                    telemetry_session_sql(mysql),
                     (session_id, path, path, ref_host, json_param(utm)),
                 )
                 if scroll_depth is not None:
@@ -125,10 +117,7 @@ async def post_telemetry(request: Request) -> JSONResponse:
                         (scroll_depth, session_id),
                     )
                 cur.execute(
-                    """
-                    INSERT INTO bomfim_events(session_id, page_path, event_type, x, y, payload)
-                    VALUES (%s, %s, %s, %s, %s, %s::jsonb)
-                    """,
+                    telemetry_event_sql(mysql),
                     (session_id, path, event_type, x_val, y_val, json_param(payload)),
                 )
             conn.commit()

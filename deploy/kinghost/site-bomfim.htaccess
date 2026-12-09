@@ -1,0 +1,14 @@
+# KingHost — pasta public_html/site-bomfim/ (conteúdo de dist/ na raiz desta pasta)
+Options -MultiViews
+DirectoryIndex index.html
+RewriteEngine On
+RewriteBase /site-bomfim/
+
+RewriteRule ^api/(.*)$ http://127.0.0.1:5183/api/$1 [P,L]
+
+RewriteRule ^assets/ - [L]
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteRule ^ index.html [L]

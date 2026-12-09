@@ -1,7 +1,7 @@
 ﻿# Cadastra SSH no GitHub Actions (uma vez). Abre login no navegador e grava os 3 secrets.
 param(
   [string]$KeyPath = "$env:USERPROFILE\.ssh\site_bomfim_deploy",
-  [string]$SshHost = "216.128.169.75",
+  [string]$SshHost = "177.153.59.252",
   [string]$SshUser = "root",
   [string]$Repo = "rogeriolia/site-bomfim"
 )
