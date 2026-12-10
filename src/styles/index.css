@@ -121,8 +121,40 @@ img { display: block; max-width: 100%; }
 .reference-crop::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #10233b 0%, #10233bdd 29%, #10233b66 58%, transparent 100%); }
 .reference-crop > .hero-content { position: relative; z-index: 2; }
 .hero-background { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.hero-background__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; transition: opacity 1000ms ease-in-out; }
-.hero-background__image.is-active { opacity: 1; }
+.hero-background__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; z-index: 0; }
+.hero-background:not(.hero-background--wipe) .hero-background__image.is-active { opacity: 1; transition: opacity 1000ms ease-in-out; }
+.hero-background--wipe .hero-background__image.is-active { opacity: 1; z-index: 1; }
+.hero-background--wipe .hero-background__image--wipe-in {
+  opacity: 1;
+  z-index: 2;
+  clip-path: inset(0 100% 0 0);
+  animation: hero-wipe-in 500ms ease-out forwards;
+}
+@keyframes hero-wipe-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.hero-background__playback {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 3;
+  right: clamp(16px, 3vw, 28px);
+  bottom: clamp(16px, 3vw, 24px);
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid #ffffff66;
+  background: #0b1d33cc;
+  padding: 0 14px;
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+}
+.hero-background__playback:hover { background: #0b1d33ee; }
+.hero-background__playback:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .marketing-hero { position: relative; isolation: isolate; overflow: hidden; }
 .marketing-hero > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .marketing-hero > .hero-background { z-index: -2; }
@@ -926,6 +958,8 @@ img { display: block; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero-background__image { transition: none; }
+  .hero-background--wipe .hero-background__image--wipe-in { animation: none; clip-path: inset(0); }
+  .hero-background__playback { display: none; }
   .page-transition, .scroll-entered, .site-header__mega-wrap { animation: none; }
   .article-image-link img { transition: none; }
   .content-showcase__image img { transition: none; }

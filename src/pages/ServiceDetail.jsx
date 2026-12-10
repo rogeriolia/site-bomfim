@@ -122,7 +122,7 @@ export default function ServiceDetail() {
             <section className="service-detail__commercial" aria-labelledby="service-commercial-title">
               <div className="service-detail__commercial-image">
                 <img
-                  src="/assets/visuals-2026/04-hero-atendimento.webp"
+                  src="/assets/visuals-2026/comercial-solution.webp"
                   alt="Profissional uniformizada da Bomfim em atendimento, com a marca no uniforme e no caminhão ao fundo"
                   loading="lazy"
                 />

@@ -18,4 +18,6 @@ export const visualLibrary = [
   { id: '15', file: '15-equipe.webp', title: 'Equipe Bomfim', use: 'Quem somos e cultura', alt: 'Profissionais de logística em conversa operacional no armazém' },
   { id: '16', file: '16-hero-home-recorrente.webp', title: 'Operação acompanhada de perto', use: 'Hero da home para acessos recorrentes', alt: 'Profissional conferindo carga com leitor portátil em centro de distribuição' },
   { id: '17', file: '17-banner-cobertura.webp', title: 'Cobertura regional', use: 'Faixa de cobertura na página de Rotas', alt: 'Caminhão em corredor rodoviário ao fim da tarde' },
+  { id: '18', file: '18-hero-corredor-cabine-branca.webp', title: 'Corredor e cabine', use: 'Carrossel da home principal', alt: 'Caminhão Bomfim com cabine branca e logo vermelho em corredor logístico' },
+  { id: 'comercial', file: 'comercial-solution.webp', title: 'Atendimento comercial', use: 'Bloco comercial nas páginas de solução', alt: 'Profissional em atendimento com uniforme Bomfim e frota ao fundo' },
 ].map(item => ({ ...item, src: `${base}${item.file}` }))

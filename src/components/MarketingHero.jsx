@@ -1,11 +1,23 @@
 import HeroImage from './HeroImage.jsx'
 import HeroBackground from './HeroBackground.jsx'
 
-export function MarketingHero({ image, size = 'large', children, className = '' }) {
-  return <section className={`marketing-hero marketing-hero--${size} bg-[var(--dark)] text-white ${className}`}>
-    {Array.isArray(image) ? <HeroBackground images={image} /> : <HeroImage src={image} alt="" aria-hidden="true" fetchPriority="high" />}
-    <div className="hero-content container-site flex flex-col justify-center py-16">{children}</div>
-  </section>
+export function MarketingHero({
+  image,
+  size = 'large',
+  children,
+  className = '',
+  carouselOptions,
+}) {
+  return (
+    <section className={`marketing-hero marketing-hero--${size} bg-[var(--dark)] text-white ${className}`}>
+      {Array.isArray(image) ? (
+        <HeroBackground images={image} {...carouselOptions} />
+      ) : (
+        <HeroImage src={image} alt="" aria-hidden="true" fetchPriority="high" />
+      )}
+      <div className="hero-content container-site flex flex-col justify-center py-16">{children}</div>
+    </section>
+  )
 }
 
 export function HeroActions({ children, className = '' }) {

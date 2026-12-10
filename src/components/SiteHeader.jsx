@@ -100,9 +100,8 @@ export default function SiteHeader({ mode = 'site' }) {
             <a href="https://cliente.bomfimcargas.com.br" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white px-4 text-sm font-normal hover:bg-white/10"><UserRound size={17} aria-hidden="true" />Área do Cliente</a>
             <Link to="/cotacao" className="ml-2 inline-flex min-h-11 items-center gap-2 text-sm font-normal hover:underline">Cotação comercial <span aria-hidden="true">→</span></Link>
           </> : <>
-            <Button href="/cotacao" variant="white" size="sm" className="!px-3 !text-xs">Fazer uma cotação</Button>
-            <Button href="/comercial" variant="on-dark" size="sm" className="!px-3 !text-xs">Falar com comercial</Button>
-            {(mode === 'site' || mode === 'content') && <><button type="button" onClick={() => window.dispatchEvent(new Event('bomfim:track'))} className="ml-2 flex min-h-11 items-center gap-1.5 text-sm font-normal hover:underline"><PackageSearch size={17} aria-hidden="true" />Rastrear</button><a href="https://cliente.bomfimcargas.com.br" target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-1.5 text-sm font-normal hover:underline"><UserRound size={17} aria-hidden="true" />Área do Cliente</a></>}
+            <Button href="/comercial" variant="white" size="sm" className="!px-3 !text-xs">Falar com comercial</Button>
+            {(mode === 'site' || mode === 'content') && <a href="https://cliente.bomfimcargas.com.br/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white px-4 text-sm font-normal hover:bg-white/10"><UserRound size={17} aria-hidden="true" />Área do Cliente</a>}
           </>}
         </div>}
         {mode !== 'conversion' && <button ref={mobileToggleRef} className="grid h-11 w-11 place-items-center xl:hidden" type="button" aria-label="Abrir menu" aria-expanded={mobileOpen} aria-controls="bomfim-mobile-menu" onClick={() => setMobileOpen(true)}><Menu /></button>}
@@ -131,11 +130,11 @@ export default function SiteHeader({ mode = 'site' }) {
             </details>
           ) : <Link key={item.label} to={item.href} onClick={() => closeMobileMenu()} className="site-header__mobile-direct" aria-current={pathname === item.href ? 'page' : undefined}>{item.label}<span aria-hidden="true">→</span></Link>)}
         </div>
-        <div className="site-header__mobile-actions">
-          <Button href="/cotacao" variant="white" size="sm">Fazer uma cotação</Button>
-          <Button href="/comercial" variant="on-dark" size="sm">Falar com comercial</Button>
-        </div>
-        {(mode === 'site' || mode === 'content' || mode === 'returning') && <div className="site-header__mobile-utilities"><button type="button" onClick={() => {closeMobileMenu();if(mode === 'returning') document.getElementById('tracking-reference-home')?.focus(); else window.dispatchEvent(new Event('bomfim:track'))}} className="flex min-h-11 items-center gap-2 text-sm"><PackageSearch size={17} aria-hidden="true" />Rastrear uma carga</button><a href="https://cliente.bomfimcargas.com.br" target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-2 text-sm"><UserRound size={17} aria-hidden="true" />Área do Cliente</a></div>}
+        {(mode === 'site' || mode === 'content') && <div className="site-header__mobile-actions">
+          <Button href="/comercial" variant="white" size="sm">Falar com comercial</Button>
+          <a href="https://cliente.bomfimcargas.com.br/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/30 px-4 text-sm font-semibold" onClick={() => closeMobileMenu()}><UserRound size={17} aria-hidden="true" />Área do Cliente</a>
+        </div>}
+        {mode === 'returning' && <div className="site-header__mobile-utilities"><button type="button" onClick={() => { closeMobileMenu(); document.getElementById('tracking-reference-home')?.focus() }} className="flex min-h-11 items-center gap-2 text-sm"><PackageSearch size={17} aria-hidden="true" />Rastrear uma carga</button><a href="https://cliente.bomfimcargas.com.br/" target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2 text-sm"><UserRound size={17} aria-hidden="true" />Área do Cliente</a></div>}
         </nav>
       </div>}
     </header>
