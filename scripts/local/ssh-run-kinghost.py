@@ -48,8 +48,9 @@ def main() -> int:
         "allow_agent": False,
         "look_for_keys": False,
     }
-    if key_path and Path(key_path.expanduser()).is_file():
-        kwargs["key_filename"] = str(Path(key_path).expanduser())
+    key_file = Path(key_path).expanduser() if key_path else None
+    if key_file and key_file.is_file():
+        kwargs["key_filename"] = str(key_file)
     else:
         kwargs["password"] = password
 

@@ -3,6 +3,12 @@
 # Use LF line endings only (pipe from Windows with Get-Content -Raw can inject CRLF).
 set -euo pipefail
 
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+  # shellcheck source=/dev/null
+  . "$NVM_DIR/nvm.sh"
+fi
+
 TARGET="/opt/site-bomfim"
 REPO="https://github.com/rogeriolia/site-bomfim.git"
 WORK="$(mktemp -d)"
