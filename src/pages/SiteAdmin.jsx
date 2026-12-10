@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Button, Field } from '../components/UI.jsx'
 import AdminShell from '../components/admin/AdminShell.jsx'
 import LeadKanban from '../components/admin/LeadKanban.jsx'
-import LeadListTable from '../components/admin/LeadListTable.jsx'
+import LeadInbox from '../components/admin/LeadInbox.jsx'
 import AdminAnalyticsTable from '../components/admin/AdminAnalyticsTable.jsx'
 import { analyticsSectionTable } from '../data/adminAnalyticsTables.js'
 import {
@@ -19,6 +19,7 @@ import {
   saveUnit,
 } from '../utils/adminApi.js'
 import { formatBrPhone } from '../utils/formatBrPhone.js'
+import { coerceAdminLeadsList } from '../data/leadPipeline.js'
 import '../styles/site-admin.css'
 
 const emptyManager = { id: null, name: '', email: '', phone: '', title: 'Gerência da unidade', active: true }
@@ -61,7 +62,7 @@ export default function SiteAdmin() {
     setError('')
     try {
       const data = await fetchAdminLeads()
-      setLeads(data.leads)
+      setLeads(coerceAdminLeadsList(data.leads))
       await loadDbStatus()
     } catch (err) {
       setError(err.message)
@@ -100,7 +101,7 @@ export default function SiteAdmin() {
 
   useEffect(() => {
     if (!authed) return
-    if (section === 'leads-kanban' || section === 'leads-list') {
+    if (section === 'leads-kanban') {
       loadLeads()
       return
     }
@@ -221,7 +222,9 @@ export default function SiteAdmin() {
           : (
             <LeadKanban
               leads={leads}
+              units={units}
               onLeadsChange={setLeads}
+              onRefresh={loadLeads}
               onError={setError}
               onStatus={setStatus}
             />
@@ -229,9 +232,7 @@ export default function SiteAdmin() {
       )}
 
       {section === 'leads-list' && (
-        leadsLoading
-          ? <p className="site-admin__muted">Carregando leads…</p>
-          : <LeadListTable leads={leads} />
+        <LeadInbox units={units} onError={setError} onStatus={setStatus} />
       )}
 
       {analyticsSectionTable(section) && (

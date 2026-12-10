@@ -102,9 +102,29 @@ export async function fetchAdminStatus() {
   return readJson(response)
 }
 
-export async function fetchAdminLeads({ includeTest = false } = {}) {
-  const qs = includeTest ? '?includeTest=1' : ''
-  const response = await fetch(adminApi(`leads.php${qs}`), {
+export async function fetchAdminLeads({
+  includeTest = false,
+  status,
+  kind,
+  pagePath,
+  q,
+  since,
+  until,
+  limit,
+  offset,
+} = {}) {
+  const params = new URLSearchParams()
+  if (includeTest) params.set('includeTest', '1')
+  if (status) params.set('status', status)
+  if (kind) params.set('kind', kind)
+  if (pagePath) params.set('pagePath', pagePath)
+  if (q) params.set('q', q)
+  if (since) params.set('since', since)
+  if (until) params.set('until', until)
+  if (limit != null) params.set('limit', String(limit))
+  if (offset != null) params.set('offset', String(offset))
+  const qs = params.toString()
+  const response = await fetch(adminApi(`leads.php${qs ? `?${qs}` : ''}`), {
     credentials: 'include',
     headers: { Accept: 'application/json' },
   })
@@ -119,11 +139,16 @@ export async function fetchAdminLead(id) {
   return readJson(response)
 }
 
-export async function updateLeadStatus(id, pipelineStatus) {
+export async function updateLead(id, patch) {
   const response = await fetch(adminApi('leads.php'), {
     method: 'PATCH',
     ...jsonOpts,
-    body: JSON.stringify({ id, pipelineStatus }),
+    body: JSON.stringify({ id, ...patch }),
   })
   return readJson(response)
+}
+
+/** @deprecated use updateLead */
+export async function updateLeadStatus(id, pipelineStatus) {
+  return updateLead(id, { pipelineStatus })
 }

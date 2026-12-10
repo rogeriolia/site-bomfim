@@ -73,7 +73,10 @@ CREATE TABLE IF NOT EXISTS bomfim_leads (
     utm JSONB NOT NULL DEFAULT '{}'::jsonb,
     notification_status TEXT NOT NULL DEFAULT 'pending' CHECK (notification_status IN ('pending','sent','failed')),
     client_receipt_status TEXT NOT NULL DEFAULT 'skipped' CHECK (client_receipt_status IN ('pending','sent','failed','skipped')),
-    pipeline_status TEXT NOT NULL DEFAULT 'novo' CHECK (pipeline_status IN ('novo','contato_feito','reuniao_marcada','cliente')),
+    pipeline_status TEXT NOT NULL DEFAULT 'novo' CHECK (pipeline_status IN ('novo','tentativa_contato','enviado_comercial','nao_qualificado')),
+    has_demand BOOLEAN,
+    indicated_unit_code TEXT,
+    contract_potential_brl INTEGER CHECK (contract_potential_brl IS NULL OR (contract_potential_brl >= 0 AND contract_potential_brl <= 200000)),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS bomfim_leads_time_kind_idx ON bomfim_leads(created_at DESC, kind);
@@ -83,7 +86,7 @@ CREATE INDEX IF NOT EXISTS bomfim_leads_pipeline_idx ON bomfim_leads(pipeline_st
 CREATE TABLE IF NOT EXISTS bomfim_lead_status_history (
     id BIGSERIAL PRIMARY KEY,
     lead_id BIGINT NOT NULL REFERENCES bomfim_leads(id) ON DELETE CASCADE,
-    status TEXT NOT NULL CHECK (status IN ('novo','contato_feito','reuniao_marcada','cliente')),
+    status TEXT NOT NULL CHECK (status IN ('novo','tentativa_contato','enviado_comercial','nao_qualificado')),
     changed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS bomfim_lead_status_history_lead_idx ON bomfim_lead_status_history(lead_id, changed_at DESC);

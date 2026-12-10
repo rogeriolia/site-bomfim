@@ -39,3 +39,4 @@ if [[ "${tbl:-0}" != "0" ]]; then
 fi
 MYSQL_PWD="$MYSQL_PASSWORD" mysql -h "$MYSQL_HOST" -P "$MYSQL_PORT" -u "$MYSQL_USER" "$MYSQL_DATABASE" <"$SCHEMA"
 echo "ok: schema-mysql aplicado"
+bash "$(dirname "$0")/ensure-mysql-seed.sh"

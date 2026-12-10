@@ -10,16 +10,23 @@ from backend.db_backend import create_pool, dialect, json_param
 logger = logging.getLogger(__name__)
 
 _pool: Any = None
+_pool_url: str = ""
 
 
 def get_pool() -> Any:
-    global _pool
-    if _pool is not None:
-        return _pool
+    global _pool, _pool_url
     url = get_settings().bomfim_database_url
     if not url:
         raise RuntimeError("BOMFIM_DATABASE_URL is not configured")
+    if _pool is not None and _pool_url == url:
+        return _pool
+    if _pool is not None:
+        try:
+            _pool.close()
+        except Exception:
+            logger.warning("Failed closing stale analytics pool", exc_info=True)
     _pool = create_pool(url, max_size=10)
+    _pool_url = url
     return _pool
 
 

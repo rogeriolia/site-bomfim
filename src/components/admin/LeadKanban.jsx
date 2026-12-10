@@ -1,81 +1,76 @@
 import { useMemo, useState } from 'react'
-import { PIPELINE_COLUMNS, KIND_LABEL, formatAdminDate } from '../../data/leadPipeline.js'
-import { fetchAdminLead, updateLeadStatus } from '../../utils/adminApi.js'
+import {
+  PIPELINE_COLUMNS,
+  KIND_LABEL,
+  formatContractPotentialBrl,
+  coerceAdminLeadsList,
+} from '../../data/leadPipeline.js'
+import { leadSourceLabel, formatLeadAge } from '../../data/leadSources.js'
+import { updateLead } from '../../utils/adminApi.js'
+import { useAdminLeadDetail } from '../../hooks/useAdminLeadDetail.js'
 import LeadDetailPanel from './LeadDetailPanel.jsx'
 
-export default function LeadKanban({ leads, onLeadsChange, onError, onStatus }) {
+export default function LeadKanban({ leads, units = [], onLeadsChange, onRefresh, onError, onStatus }) {
   const [dragLeadId, setDragLeadId] = useState(null)
-  const [selectedId, setSelectedId] = useState(null)
-  const [detailLead, setDetailLead] = useState(null)
-  const [detailLoading, setDetailLoading] = useState(false)
+
+  const detail = useAdminLeadDetail({
+    onRefresh,
+    onLeadsChange,
+    onError,
+    onStatus,
+  })
+
+  const boardLeads = useMemo(() => coerceAdminLeadsList(leads), [leads])
 
   const byStatus = useMemo(() => {
     const map = Object.fromEntries(PIPELINE_COLUMNS.map(c => [c.id, []]))
-    for (const lead of leads) {
-      const key = map[lead.pipelineStatus] ? lead.pipelineStatus : 'novo'
-      map[key].push(lead)
+    const placed = new Set()
+    for (const lead of boardLeads) {
+      if (placed.has(lead.id)) continue
+      placed.add(lead.id)
+      const col = map[lead.pipelineStatus] ? lead.pipelineStatus : 'novo'
+      map[col].push(lead)
     }
     return map
-  }, [leads])
-
-  async function openDetail(lead) {
-    setSelectedId(lead.id)
-    setDetailLoading(true)
-    setDetailLead(null)
-    try {
-      const data = await fetchAdminLead(lead.id)
-      setDetailLead(data.lead)
-    } catch (err) {
-      onError(err.message)
-      setSelectedId(null)
-    } finally {
-      setDetailLoading(false)
-    }
-  }
-
-  function closeDetail() {
-    setSelectedId(null)
-    setDetailLead(null)
-  }
+  }, [boardLeads])
 
   async function moveLead(leadId, pipelineStatus) {
-    const prev = leads
-    onLeadsChange(
-      leads.map(l => (l.id === leadId ? { ...l, pipelineStatus } : l)),
-    )
+    const id = Number(leadId)
+    if (Number.isNaN(id)) return
+
     onStatus('')
     try {
-      const data = await updateLeadStatus(leadId, pipelineStatus)
-      onLeadsChange(prev.map(l => (l.id === leadId ? data.lead : l)))
-      if (selectedId === leadId) {
-        setDetailLead(data.lead)
-      }
-      if (!data.unchanged) {
-        onStatus('Status atualizado.')
-      }
+      const data = await updateLead(id, { pipelineStatus })
+      await detail.applyLeadUpdate(id, data, 'Status atualizado.')
     } catch (err) {
-      onLeadsChange(prev)
       onError(err.message)
     }
   }
 
   function onDropColumn(event, status) {
     event.preventDefault()
+    event.stopPropagation()
     const id = Number(event.dataTransfer.getData('text/lead-id') || dragLeadId)
     setDragLeadId(null)
     if (!id) return
-    const lead = leads.find(l => l.id === id)
+    const lead = boardLeads.find(l => l.id === id)
     if (!lead || lead.pipelineStatus === status) return
     moveLead(id, status)
   }
 
+  const colClass = id => {
+    if (id === 'nao_qualificado') return ' site-admin__kanban-col--negative'
+    if (id === 'enviado_comercial') return ' site-admin__kanban-col--positive'
+    return ''
+  }
+
   return (
     <div className="site-admin__kanban-layout">
-      <div className="site-admin__kanban" role="region" aria-label="Acompanhamento de leads">
+      <div className="site-admin__kanban" role="region" aria-label="Pipeline de leads">
         {PIPELINE_COLUMNS.map(col => (
           <section
             key={col.id}
-            className="site-admin__kanban-col"
+            className={`site-admin__kanban-col${colClass(col.id)}`}
             onDragOver={e => e.preventDefault()}
             onDrop={e => onDropColumn(e, col.id)}
           >
@@ -97,16 +92,26 @@ export default function LeadKanban({ leads, onLeadsChange, onError, onStatus }) 
                 >
                   <button
                     type="button"
-                    className={`site-admin__kanban-card${selectedId === lead.id ? ' is-selected' : ''}`}
-                    onClick={() => openDetail(lead)}
+                    className={`site-admin__kanban-card${detail.selectedId === lead.id ? ' is-selected' : ''}`}
+                    onClick={() => detail.openDetail(lead)}
                   >
-                    <span className="site-admin__kanban-card-company">{lead.company}</span>
+                    <span className="site-admin__kanban-card-company">
+                      {lead.company}
+                      <span className="site-admin__kanban-card-id"> · #{lead.id}</span>
+                    </span>
                     <span className="site-admin__kanban-card-name">{lead.name}</span>
                     <span className="site-admin__kanban-card-meta">
-                      {KIND_LABEL[lead.kind] || lead.kind}
+                      <span className="site-admin__kanban-card-source">{leadSourceLabel(lead.pagePath)}</span>
                       {lead.testMode ? ' · teste' : ''}
                     </span>
-                    <span className="site-admin__kanban-card-date">{formatAdminDate(lead.dataInclusao)}</span>
+                    <span className="site-admin__kanban-card-foot">
+                      <span className="site-admin__kanban-card-date">{formatLeadAge(lead.dataInclusao)}</span>
+                      {lead.contractPotentialBrl != null && lead.contractPotentialBrl > 0 && (
+                        <span className="site-admin__kanban-card-potential">
+                          {formatContractPotentialBrl(lead.contractPotentialBrl)}
+                        </span>
+                      )}
+                    </span>
                   </button>
                 </li>
               ))}
@@ -115,8 +120,15 @@ export default function LeadKanban({ leads, onLeadsChange, onError, onStatus }) 
         ))}
       </div>
 
-      {(selectedId || detailLoading) && (
-        <LeadDetailPanel lead={detailLead} loading={detailLoading} onClose={closeDetail} />
+      {detail.panelOpen && (
+        <LeadDetailPanel
+          lead={detail.detailLead}
+          loading={detail.detailLoading}
+          patching={detail.patching}
+          units={units}
+          onClose={detail.closeDetail}
+          onPatch={detail.patchLead}
+        />
       )}
     </div>
   )

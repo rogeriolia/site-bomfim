@@ -82,7 +82,7 @@ export default function QuoteWizard() {
         <Field id="quote-name" name="name" label="Seu nome" placeholder="Nome e sobrenome" required autoComplete="name" defaultValue={testMode ? 'Teste Bomfim' : readContactMemory().name || ''} />
         <Field id="quote-company" name="company" label="Empresa" placeholder="Nome da empresa" required autoComplete="organization" defaultValue={testMode ? 'Empresa de Teste' : readContactMemory().company || ''} />
         <Field id="quote-phone" name="phone" label="WhatsApp com DDD" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={updatePhone} pattern="\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}" title="Informe um telefone com DDD" placeholder="(81) 99999-9999" required />
-        <details className="conversion-form__more"><summary>Adicionar e-mail (opcional)</summary><Field id="quote-email" name="email" label="E-mail" type="email" inputMode="email" autoComplete="email" defaultValue={testMode ? 'apolo+cliente@4lia.com.br' : readContactMemory().email || ''} placeholder="nome@empresa.com.br" /></details>
+        <Field id="quote-email" name="email" label="E-mail" required type="email" inputMode="email" autoComplete="email" defaultValue={testMode ? 'apolo+cliente@4lia.com.br' : readContactMemory().email || ''} placeholder="nome@empresa.com.br" />
         <label className="conversion-form__consent"><input type="checkbox" required defaultChecked={testMode} /><span>Concordo com a <Link to="/privacidade">Política de Privacidade</Link>.</span></label>
         {testMode && <p className="conversion-form__test" role="status">Teste ativo. A confirmação vai para o e-mail de teste e usa CEPs atendidos reais: Recife e João Pessoa.</p>}
       </div>}

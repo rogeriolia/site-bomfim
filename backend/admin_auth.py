@@ -83,3 +83,14 @@ def cookie_secure(request: Request) -> bool:
     if forwarded:
         return forwarded.split(",")[0].strip() == "https"
     return request.url.scheme == "https"
+
+
+def admin_cookie_path() -> str:
+    import os
+
+    path = os.getenv("BOMFIM_ADMIN_COOKIE_PATH", "/site-bomfim/").strip()
+    if not path.startswith("/"):
+        path = f"/{path}"
+    if not path.endswith("/"):
+        path = f"{path}/"
+    return path

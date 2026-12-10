@@ -81,13 +81,17 @@ CREATE TABLE IF NOT EXISTS bomfim_leads (
     notification_status VARCHAR(16) NOT NULL DEFAULT 'pending',
     client_receipt_status VARCHAR(16) NOT NULL DEFAULT 'skipped',
     pipeline_status VARCHAR(32) NOT NULL DEFAULT 'novo',
+    has_demand TINYINT(1) NULL,
+    indicated_unit_code VARCHAR(80) NULL,
+    contract_potential_brl INT NULL,
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     UNIQUE KEY bomfim_leads_request_id (request_id),
     CONSTRAINT fk_leads_session FOREIGN KEY (session_id) REFERENCES bomfim_sessions (session_id) ON DELETE SET NULL,
     CONSTRAINT bomfim_leads_kind CHECK (kind IN ('cotacao', 'embarques-frequentes', 'comercial')),
     CONSTRAINT bomfim_leads_notify CHECK (notification_status IN ('pending', 'sent', 'failed')),
     CONSTRAINT bomfim_leads_receipt CHECK (client_receipt_status IN ('pending', 'sent', 'failed', 'skipped')),
-    CONSTRAINT bomfim_leads_pipeline CHECK (pipeline_status IN ('novo', 'contato_feito', 'reuniao_marcada', 'cliente'))
+    CONSTRAINT bomfim_leads_pipeline CHECK (pipeline_status IN ('novo', 'tentativa_contato', 'enviado_comercial', 'nao_qualificado')),
+    CONSTRAINT bomfim_leads_contract_potential CHECK (contract_potential_brl IS NULL OR (contract_potential_brl >= 0 AND contract_potential_brl <= 200000))
 );
 CREATE INDEX bomfim_leads_time_kind_idx ON bomfim_leads (created_at DESC, kind);
 CREATE INDEX bomfim_leads_session_idx ON bomfim_leads (session_id, created_at DESC);
@@ -99,7 +103,7 @@ CREATE TABLE IF NOT EXISTS bomfim_lead_status_history (
     status VARCHAR(32) NOT NULL,
     changed_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     CONSTRAINT fk_lead_history FOREIGN KEY (lead_id) REFERENCES bomfim_leads (id) ON DELETE CASCADE,
-    CONSTRAINT bomfim_lead_hist_status CHECK (status IN ('novo', 'contato_feito', 'reuniao_marcada', 'cliente'))
+    CONSTRAINT bomfim_lead_hist_status CHECK (status IN ('novo', 'tentativa_contato', 'enviado_comercial', 'nao_qualificado'))
 );
 CREATE INDEX bomfim_lead_status_history_lead_idx ON bomfim_lead_status_history (lead_id, changed_at DESC);
 

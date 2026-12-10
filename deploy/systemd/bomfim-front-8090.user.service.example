@@ -1,0 +1,27 @@
+# Front na porta 8090 — upstream do nginx KingHost (sem editar nginx do sistema).
+#
+#   sed "s|@HOME@|$HOME|g" deploy/systemd/bomfim-front-8090.user.service.example \
+#     > ~/.config/systemd/user/bomfim-front-8090.service
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now bomfim-front-8090
+
+[Unit]
+Description=Bomfim front HTTP :8090 (htdocs + proxy API)
+After=network-online.target bomfim-site-api.service
+Wants=bomfim-site-api.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=@HOME@/site-bomfim
+EnvironmentFile=-@HOME@/site-bomfim/.env
+Environment=BOMFIM_HTDOC_ROOT=@HOME@/htdocs/bomfim-v2.4lia.com.br
+Environment=BOMFIM_FRONT_BIND=127.0.0.1
+Environment=BOMFIM_FRONT_PORT=8090
+ExecStartPre=-@HOME@/site-bomfim/scripts/server/prep-front-port.sh
+ExecStart=/usr/bin/python3 scripts/server/kinghost-front-8090.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

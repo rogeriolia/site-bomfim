@@ -38,27 +38,73 @@ Com `DB_USER` / `DB_PASSWORD` / `DB_PORT` / `DB_NAME` no `/opt/site-bomfim/.env`
 | PUT | `/api/admin/gerentes.php` | Atualizar gerente |
 | GET | `/api/admin/unidades.php` | Listar unidades |
 | PUT | `/api/admin/unidades.php` | Atualizar unidade |
-| GET | `/api/admin/leads.php` | Listar leads (`?includeTest=1` inclui modo teste) |
-| GET | `/api/admin/leads.php?id={id}` | Detalhe do lead + histórico de status |
-| PATCH | `/api/admin/leads.php` | `{ "id": 1, "pipelineStatus": "contato_feito" }` |
+| GET | `/api/admin/leads.php` | Listar leads (filtros abaixo; resposta inclui `total`, `limit`, `offset`) |
+| GET | `/api/admin/leads.php?id={id}` | Detalhe do lead + histórico de status + qualificação |
+| PATCH | `/api/admin/leads.php` | Atualizar status e/ou qualificação (ver abaixo) |
 
-Status do pipeline: `novo`, `contato_feito`, `reuniao_marcada`, `cliente`. Cada mudança grava uma linha em `bomfim_lead_status_history` com `changed_at`.
+### Status do pipeline
 
-## Migration de leads (pipeline)
+Valores: `novo`, `tentativa_contato`, `enviado_comercial`, `nao_qualificado`. Cada mudança de status grava uma linha em `bomfim_lead_status_history` com `changed_at`.
 
-No PostgreSQL de **`BOMFIM_DATABASE_URL`**, aplicar:
+### Qualificação (campos no lead)
+
+| Campo API | Tipo | Descrição |
+|-----------|------|-----------|
+| `hasDemand` | `true` / `false` / `null` | Cliente com demanda |
+| `indicatedUnitCode` | string ou `na` | Código da unidade (`unidade.codigo`) ou `na` para não se aplica |
+| `contractPotentialBrl` | int 0–200000 ou `null` | Potencial de contratação em reais |
+
+Exemplo de `PATCH`:
+
+```json
+{
+  "id": 1,
+  "pipelineStatus": "enviado_comercial",
+  "hasDemand": true,
+  "indicatedUnitCode": "recife",
+  "contractPotentialBrl": 120000
+}
+```
+
+É possível enviar só qualificação ou só status. Pelo menos um campo além de `id` é obrigatório.
+
+### Listagem com filtros (mini-CRM · Inbox)
+
+Query params opcionais em `GET /api/admin/leads.php`:
+
+| Param | Descrição |
+|-------|-----------|
+| `includeTest` | `1` inclui leads de teste |
+| `status` | Etapa do funil (`novo`, `tentativa_contato`, …) |
+| `kind` | `cotacao`, `embarques-frequentes`, `comercial` |
+| `pagePath` | Origem exata (ex. `/contato`, `/lp/cotacao`) |
+| `q` | Busca em empresa, nome, telefone, e-mail |
+| `since` / `until` | Data de inclusão (`YYYY-MM-DD`) |
+| `limit` / `offset` | Paginação (padrão 100, máx. 500) |
+
+Rótulos de origem no painel seguem [`src/data/leadSources.js`](src/data/leadSources.js).
+
+## Migrations de leads
+
+No PostgreSQL de **`BOMFIM_DATABASE_URL`**:
 
 ```bash
 psql "$BOMFIM_DATABASE_URL" -f api/migrations/002_lead_pipeline.sql
+psql "$BOMFIM_DATABASE_URL" -f api/migrations/003_lead_qualification.sql
 ```
 
-Isso adiciona `pipeline_status` em `bomfim_leads`, cria `bomfim_lead_status_history` e faz backfill dos leads existentes.
+- **002**: `pipeline_status` e `bomfim_lead_status_history`.
+- **003**: novos status de funil (com migração dos valores antigos), colunas `has_demand`, `indicated_unit_code`, `contract_potential_brl`.
 
-## Kanban no painel
+O script `scripts/server/ensure-analytics-migrations.sh` aplica 002 e 003 automaticamente no deploy quando `BOMFIM_DATABASE_URL` está definido.
 
-- Menu **Leads · Acompanhamento**: quadro com quatro colunas; arraste o card para mudar o status.
-- Clique no card para abrir detalhe, dados do formulário e linha do tempo de status.
-- **Leads · Lista**: tabela somente leitura.
+Migração de status legados (003): `contato_feito` → `tentativa_contato`; `reuniao_marcada` e `cliente` → `enviado_comercial`.
+
+## Mini-CRM no painel
+
+- **Pipeline**: kanban com quatro colunas; arraste o card para mudar o status. Cards mostram formulário de origem, idade do lead e potencial.
+- **Inbox**: lista filtrada (busca, status, tipo, formulário, período); clique na linha abre a mesma ficha do Pipeline.
+- **Ficha do lead**: blocos Origem (formulário + campanha UTM), Solicitação (rotas e campos do formulário), Qualificação, Linha do tempo.
 
 Alterações no painel limpam o cache de unidades no navegador; a listagem pública pode levar até 60 s por causa do `Cache-Control` da API pública.
 

@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from backend.admin_auth import (
     SESSION_COOKIE,
     SESSION_TTL_SECONDS,
+    admin_cookie_path,
     admin_enabled,
     cookie_secure,
     issue_session_token,
@@ -114,7 +115,7 @@ async def admin_login(request: Request) -> JSONResponse:
         secure=cookie_secure(request),
         samesite="lax",
         max_age=SESSION_TTL_SECONDS,
-        path="/",
+        path=admin_cookie_path(),
     )
     return response
 
@@ -122,7 +123,7 @@ async def admin_login(request: Request) -> JSONResponse:
 @router.post("/api/admin/logout.php")
 def admin_logout(request: Request) -> JSONResponse:
     response = _json(200, {"success": True})
-    response.delete_cookie(SESSION_COOKIE, path="/")
+    response.delete_cookie(SESSION_COOKIE, path=admin_cookie_path())
     return response
 
 

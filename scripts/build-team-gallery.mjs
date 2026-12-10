@@ -35,9 +35,21 @@ const assetUrl = file => `${base}assets/${file}`
 for (const item of images) if (!fs.existsSync(path.join(root, 'public/assets', item.file))) throw new Error(`Imagem ausente: ${item.file}`)
 fs.mkdirSync(destination, { recursive: true })
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'bomfim-gallery-'))
+const zipOut = path.join(destination, 'bomfim-equipe-imagens.zip')
 try {
-  execFileSync('zip', ['-j', '-q', path.join(temp, 'imagens.zip'), ...images.map(item => path.join(root, 'public/assets', item.file))])
-  fs.copyFileSync(path.join(temp, 'imagens.zip'), path.join(destination, 'bomfim-equipe-imagens.zip'))
+  const flat = path.join(temp, 'flat')
+  fs.mkdirSync(flat)
+  for (const item of images) {
+    const src = path.join(root, 'public/assets', item.file)
+    fs.copyFileSync(src, path.join(flat, path.basename(item.file)))
+  }
+  const zipPath = path.join(temp, 'imagens.zip')
+  if (process.platform === 'win32') {
+    execFileSync('tar', ['-a', '-cf', zipPath, '-C', flat, '.'], { stdio: 'ignore' })
+  } else {
+    execFileSync('zip', ['-j', '-q', zipPath, ...images.map(item => path.join(root, 'public/assets', item.file))])
+  }
+  fs.copyFileSync(zipPath, zipOut)
 } finally { fs.rmSync(temp, { recursive: true }) }
 const html = `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="description" content="Seleção de imagens conceituais da equipe Bomfim uniformizada. Visualize, compartilhe e baixe os arquivos."><title>Equipe Bomfim · Galeria de imagens</title><link rel="icon" href="${base}favicon.svg"><style>

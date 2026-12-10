@@ -108,7 +108,7 @@ export default function ConversionPage({ kind = 'contact', campaign, preview = f
       <Field id={`cv-${kind}-name`} name="name" label="Seu nome" required autoComplete="name" placeholder="Nome e sobrenome" />
       <Field id={`cv-${kind}-company`} name="company" label="Empresa" required autoComplete="organization" placeholder="Nome da empresa" />
       <Field id={`cv-${kind}-phone`} name="phone" label="WhatsApp com DDD" required type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={event => setPhone(formatPhone(event.target.value))} pattern="\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}" title="Informe um telefone com DDD" placeholder="(11) 99999-9999" />
-      <details className="conversion-form__more"><summary>Adicionar e-mail (opcional)</summary><Field id={`cv-${kind}-email`} name="email" label="E-mail" type="email" inputMode="email" autoComplete="email" placeholder="nome@empresa.com.br" /></details>
+      <Field id={`cv-${kind}-email`} name="email" label="E-mail" required type="email" inputMode="email" autoComplete="email" placeholder="nome@empresa.com.br" />
       {kind === 'quote' && <p className="conversion-form__wizard-link">Quer informar origem e destino agora? <Link to="/lp/cotacao-completa">Escolher minha rota <ArrowRight size={15} aria-hidden="true" /></Link></p>}
       {!dedicated && <p className="conversion-form__simple-note">Na primeira conversa, só precisamos dos seus dados de contato. O time combina os detalhes da operação com você.</p>}
       <label className="conversion-form__consent"><input type="checkbox" required /><span>Concordo com a <Link to="/privacidade">Política de Privacidade</Link>.</span></label>

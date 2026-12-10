@@ -49,7 +49,7 @@ export default function RouteContactForm({ selectedRoutes, extras, onEdit, editH
     <div className="route-contact-fields">
     <Field id="route-contact-name" name="name" label="Nome" error={errors.name} autoComplete="name" placeholder="Seu nome completo" />
     <Field id="route-contact-organization" name="organization" label="Empresa" error={errors.organization} autoComplete="organization" placeholder="Nome da empresa" />
-    <Field id="route-contact-email" name="email" label="E-mail" error={errors.email} type="email" autoComplete="email" inputMode="email" placeholder="voce@empresa.com.br" />
+    <Field id="route-contact-email" name="email" label="E-mail" error={errors.email} required type="email" autoComplete="email" inputMode="email" placeholder="voce@empresa.com.br" />
     <Field id="route-contact-phone" name="phone" label="WhatsApp" error={errors.phone} type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={event => setPhone(formatPhone(event.target.value))} placeholder="(XX) XXXXX-XXXX" />
     <details className="sm:col-span-2"><summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Mais detalhes (opcional)</summary><div className="grid gap-4 sm:grid-cols-2">
     <Field id="route-contact-frequency" name="frequency" label="Frequência de embarques (opcional)" as="select" error={errors.frequency} options={[{ value: '', label: 'Selecione' }, { value: 'pontual', label: 'Pontual' }, { value: 'semanal', label: 'Semanal' }, { value: 'diaria', label: 'Diária' }]} />

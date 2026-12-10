@@ -1,0 +1,28 @@
+# API do site — systemd do usuário bomfim (sem sudo).
+# KingHost: WorkingDirectory = ~/site-bomfim (código, fora do htdocs).
+#
+#   mkdir -p ~/.config/systemd/user
+#   sed "s|@HOME@|$HOME|g" deploy/systemd/bomfim-site-api.user.service.example \
+#     > ~/.config/systemd/user/bomfim-site-api.service
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now bomfim-site-api
+#
+# Para a API sobreviver após logout, peça à KingHost "linger" no usuário ou use:
+#   loginctl enable-linger bomfim   (pode exigir root)
+
+[Unit]
+Description=Bomfim site publico — API FastAPI (site-bomfim)
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=@HOME@/site-bomfim
+EnvironmentFile=-@HOME@/site-bomfim/.env
+ExecStartPre=-@HOME@/site-bomfim/scripts/server/prep-api-port.sh
+ExecStart=@HOME@/site-bomfim/.venv/bin/python run.py --api-only --host 127.0.0.1 --port 5183
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

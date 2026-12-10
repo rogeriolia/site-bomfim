@@ -20,10 +20,12 @@ try {
   Copy-Item -Recurse api (Join-Path $staging "api")
   New-Item -ItemType Directory -Path (Join-Path $staging "scripts\server") -Force | Out-Null
   Copy-Item scripts\server\*.sh (Join-Path $staging "scripts\server\")
+  Copy-Item scripts\server\apply-mysql-003.py (Join-Path $staging "scripts\server\")
   Copy-Item run.py, requirements.txt (Join-Path $staging ".")
   Copy-Item deploy\kinghost\site-bomfim.htaccess (Join-Path $staging ".htaccess")
   New-Item -ItemType Directory -Path (Join-Path $staging "deploy\systemd") -Force | Out-Null
   Copy-Item deploy\systemd\bomfim-site-api.service.example (Join-Path $staging "deploy\systemd\")
+  Copy-Item deploy\systemd\bomfim-site-api.user.service.example (Join-Path $staging "deploy\systemd\")
 
   $tar = Join-Path $env:TEMP "site-bomfim-deploy.tgz"
   if (Test-Path $tar) { Remove-Item $tar }
@@ -33,15 +35,26 @@ try {
   $py = Join-Path $root "scripts\local\ssh-run-kinghost.py"
   python $py "mkdir -p $RemoteDir && cd $RemoteDir && pwd"
 
-  $sshEnv = & (Join-Path $PSScriptRoot "read-ssh-env.ps1")
-  $key = $sshEnv.KeyPath
-  $target = $sshEnv.Tunnel
-  if (-not $target) { $target = "$($sshEnv.User)@$($sshEnv.Host)" }
-  $port = if ($sshEnv.Port) { $sshEnv.Port } else { "22" }
+  $scp = Join-Path $root "scripts\local\scp-kinghost.py"
+  python $scp $tar "$RemoteDir/deploy.tgz"
+  if ($LASTEXITCODE -ne 0) { throw "Falha ao enviar deploy.tgz (SCP/SFTP)." }
+  $webRoot = $env:BOMFIM_WEB_ROOT
+  if (-not $webRoot) { $webRoot = "~/htdocs/bomfim-v2.4lia.com.br/site-bomfim" }
 
-  scp -P $port -i $key $tar "${target}:${RemoteDir}/deploy.tgz"
-  python $py "cd $RemoteDir && tar -xzf deploy.tgz && rm -f deploy.tgz && python3 -m venv .venv 2>/dev/null || true && .venv/bin/pip install -r requirements.txt -q && chmod +x scripts/server/*.sh 2>/dev/null || true"
-  Write-Host "OK. Reinicie a API no servidor: systemctl --user restart bomfim-site-api (ou run.py --api-only)."
+  python $py @"
+cd $RemoteDir && tar -xzf deploy.tgz && rm -f deploy.tgz && \
+bash scripts/server/ensure-python-venv.sh && \
+chmod +x scripts/server/*.sh 2>/dev/null || true && \
+bash scripts/server/publish-static-kinghost.sh && \
+(systemctl --user stop bomfim-site-api 2>/dev/null || true) && \
+(timeout 45 .venv/bin/python scripts/server/apply-mysql-003.py || true) && \
+(systemctl --user start bomfim-site-api 2>/dev/null || true)
+"@
+  if ($LASTEXITCODE -ne 0) { throw "Falha na extracao/config no servidor." }
+
+  python $py "systemctl --user restart bomfim-site-api 2>/dev/null || true; systemctl --user is-active bomfim-site-api 2>/dev/null || true"
+  Write-Host "OK. Codigo em $RemoteDir ; site publico em $webRoot"
+  Write-Host "Se primeira vez: configure ~/site-bomfim/.env e rode install-api-user-service.sh no servidor."
 } finally {
   Pop-Location
 }

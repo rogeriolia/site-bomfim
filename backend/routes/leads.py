@@ -33,6 +33,10 @@ ALLOWED_PATHS = [
     "/lp/cotacao-completa",
     "/lp/embarques-frequentes",
     "/lp/falar-comercial",
+    "/cotacao",
+    "/comercial",
+    "/contato",
+    "/coleta",
 ]
 
 
@@ -162,10 +166,15 @@ async def post_lead(request: Request) -> JSONResponse:
     email_input = clean_value(input_data.get("email"), 190)
     email = _parse_email(email_input)
     phone = clean_value(input_data.get("phone"), 40)
-    if not name or not company or not phone or (email_input and not email):
+    if not name or not company or not phone:
         return _json(
             422,
             {"success": False, "message": "Preencha nome, empresa e WhatsApp corretamente."},
+        )
+    if not email_input or not email:
+        return _json(
+            422,
+            {"success": False, "message": "Informe um e-mail válido."},
         )
 
     fields = {

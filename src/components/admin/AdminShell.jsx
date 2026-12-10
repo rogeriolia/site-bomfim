@@ -12,13 +12,13 @@ export const NAV_GROUPS = [
 ]
 
 const SITE_SECTIONS = [
-  { id: 'leads-kanban', label: 'Leads (Kanban)', group: 'site' },
+  { id: 'leads-kanban', label: 'Pipeline', group: 'site' },
+  { id: 'leads-list', label: 'Inbox', group: 'site' },
   { id: 'units', label: 'Unidades', group: 'site' },
   { id: 'managers', label: 'Gerentes', group: 'site' },
 ]
 
 const ANALYTICS_SECTIONS = [
-  { id: 'leads-list', label: 'Leads · resumo', group: 'bomfim_analytics' },
   ...ANALYTICS_TABLE_SECTIONS.map(item => ({
     id: item.id,
     label: item.label,
