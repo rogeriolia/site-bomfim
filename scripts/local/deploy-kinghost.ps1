@@ -1,13 +1,28 @@
 ﻿# Build local + envia artefatos para ~/site-bomfim na KingHost (usuário bomfim).
 param(
   [string]$RemoteDir = "~/site-bomfim",
-  [switch]$Production
+  [switch]$Production,
+  [switch]$RequireWwwMirror
 )
 
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
+$envFile = Join-Path $root ".env"
+
+function Set-DeploySshFromEnvFile {
+  foreach ($line in Get-Content $envFile -ErrorAction SilentlyContinue) {
+    if ($line -match '^\s*#' -or $line -notmatch '=') { continue }
+    if ($line -match '^\s*BOMFIM_SSH_TUNNEL=(.+)$') { $env:BOMFIM_SSH_TUNNEL = $Matches[1].Trim().Trim('"') }
+    elseif ($line -match '^\s*BOMFIM_SSH_USER=(.+)$') { $env:BOMFIM_SSH_USER = $Matches[1].Trim().Trim('"') }
+    elseif ($line -match '^\s*BOMFIM_SSH_HOST=(.+)$') { $env:BOMFIM_SSH_HOST = $Matches[1].Trim().Trim('"') }
+    elseif ($line -match '^\s*BOMFIM_SSH_PASSWORD=(.+)$') { $env:BOMFIM_SSH_PASSWORD = $Matches[1].Trim().Trim('"') }
+    elseif ($line -match '^\s*BOMFIM_SSH_PORT=(.+)$') { $env:BOMFIM_SSH_PORT = $Matches[1].Trim().Trim('"') }
+  }
+}
+
 Push-Location $root
 try {
+  if (Test-Path $envFile) { Set-DeploySshFromEnvFile }
   if ($Production) {
     $env:VITE_PUBLIC_INDEXING = "true"
     Write-Host "npm run build (VITE_PUBLIC_INDEXING=true)..."
@@ -84,22 +99,44 @@ if sudo -n true 2>/dev/null && [[ -d /opt/site-bomfim/dist ]]; then sudo -n rsyn
   python $py "systemctl --user restart bomfim-site-api 2>/dev/null || true; systemctl --user restart bomfim-front-8090 2>/dev/null || true; systemctl --user is-active bomfim-site-api 2>/dev/null || true; systemctl --user is-active bomfim-front-8090 2>/dev/null || true"
   Write-Host "OK. Codigo em $RemoteDir ; site publico em $webRoot"
 
+  $cfRedirect = Join-Path $PSScriptRoot "cloudflare-redirect-www.ps1"
+  if (Test-Path $cfRedirect) { & $cfRedirect }
+
+  $wwwFtpHost = ""
+  foreach ($line in Get-Content $envFile -ErrorAction SilentlyContinue) {
+    if ($line -match '^\s*BOMFIM_WWW_FTP_HOST=(.+)$') { $wwwFtpHost = $Matches[1].Trim().Trim('"'); break }
+  }
+  $wwwSftp = Join-Path $root "scripts\local\publish-www-kinghost-sftp.py"
+  if ($wwwFtpHost -and (Test-Path $wwwSftp)) {
+    python $wwwSftp
+    if ($LASTEXITCODE -eq 0) { Write-Host "Espelho www atualizado via SFTP KingHost." }
+  }
+
   $skipWww = $env:BOMFIM_SKIP_WWW_VERIFY -eq '1'
   $verifyWww = Join-Path $PSScriptRoot "verify-www-mirror.ps1"
   if (-not $skipWww -and (Test-Path $verifyWww)) {
+  $wwwOk = $false
     & $verifyWww
-    if ($LASTEXITCODE -ne 0) {
+    if ($LASTEXITCODE -eq 0) { $wwwOk = $true }
+    if (-not $wwwOk) {
       $wwwTunnel = ""
-      foreach ($line in Get-Content (Join-Path $root ".env") -ErrorAction SilentlyContinue) {
+      foreach ($line in Get-Content $envFile -ErrorAction SilentlyContinue) {
         if ($line -match '^\s*BOMFIM_WWW_SSH_TUNNEL=(.+)$') { $wwwTunnel = $Matches[1].Trim().Trim('"'); break }
       }
       if ($wwwTunnel) {
         Write-Host "Tentando npm run deploy:www-4lia (espelho www)..."
         npm run deploy:www-4lia
-        if ($LASTEXITCODE -eq 0) { & $verifyWww }
+        if ($LASTEXITCODE -eq 0) { & $verifyWww; if ($LASTEXITCODE -eq 0) { $wwwOk = $true } }
       }
-      if ($LASTEXITCODE -ne 0) {
-        throw "bomfim-v2 publicado, mas www.4lia.com.br ainda está desatualizado — veja docs/backend/www-4lia-espelho.md"
+    }
+    if (-not $wwwOk) {
+      Write-Host ""
+      Write-Host "AVISO: bomfim-v2 OK, mas www.4lia.com.br ainda serve build antigo." -ForegroundColor Yellow
+      Write-Host "  Homologacao correta: https://bomfim-v2.4lia.com.br/site-bomfim/" -ForegroundColor Yellow
+      Write-Host "  Para corrigir o www: BOMFIM_CF_API_TOKEN e rode deploy de novo, ou BOMFIM_WWW_FTP_* (painel KingHost da 4lia)." -ForegroundColor Yellow
+      Write-Host "  Guia: docs/backend/www-4lia-espelho.md" -ForegroundColor Yellow
+      if ($RequireWwwMirror) {
+        throw "Deploy bomfim-v2 concluido; espelho www ainda desatualizado."
       }
     }
   }
