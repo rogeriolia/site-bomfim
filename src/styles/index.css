@@ -34,6 +34,12 @@
 html { scroll-behavior: smooth; overflow-x: clip; }
 body { margin: 0; min-width: 320px; overflow-x: clip; }
 body:has(.site-header) { padding-top: var(--site-header-height); }
+/* Home: hero full-bleed sob o header fixo (evita faixa branca entre navbar vermelha e o fundo). */
+body:has(#main-content.page-surface--home) { padding-top: 0; }
+body:has(#main-content.page-surface--home) .cookie-consent--inline { margin-top: var(--site-header-height); }
+body:has(#main-content.page-surface--home) .home-discovery .marketing-hero.home-hero > .hero-content {
+  padding-top: calc(var(--site-header-height) + 40px);
+}
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 a { text-decoration: none; }
@@ -162,6 +168,14 @@ img { display: block; max-width: 100%; }
 .marketing-hero > .hero-content { position: relative; }
 .marketing-hero--large > .hero-content { min-height: 560px; }
 .home-hero > .hero-content { min-height: 600px; padding-bottom: 88px; }
+/* Home: degradê só na coluna do texto — fotos da frota (ZIP 2026) permanecem visíveis à direita. */
+.marketing-hero.home-hero::before {
+  background: linear-gradient(90deg, #0b1d33e6 0%, #0b1d33b8 26%, #0b1d3360 44%, #0b1d3324 58%, transparent 74%);
+}
+.marketing-hero.home-hero .hero-background__image.is-active,
+.marketing-hero.home-hero .hero-background__image--wipe-in {
+  filter: brightness(1.06) saturate(1.04);
+}
 .home-entry-actions { position: relative; z-index: 2; margin-top: -36px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; box-shadow: 0 12px 28px #10233b12; }
 .home-entry-actions a:hover, .home-entry-actions button:hover { background: var(--canvas); }
 .marketing-hero--compact > .hero-content { min-height: 320px; }
@@ -716,7 +730,7 @@ img { display: block; max-width: 100%; }
 .conversion-hero { position: relative; isolation: isolate; min-height: 720px; background: var(--dark); }
 .conversion-hero__image, .conversion-hero__shade { position: absolute; inset: 0; width: 100%; height: 100%; }
 .conversion-hero__image { z-index: -2; object-fit: cover; object-position: center; }
-.conversion-hero__shade { z-index: -1; background: linear-gradient(90deg, #10233bf5 0%, #10233be5 39%, #10233b9c 70%, #10233b81 100%); }
+.conversion-hero__shade { z-index: -1; background: linear-gradient(90deg, #10233be8 0%, #10233bc8 34%, #10233b88 58%, #10233b45 78%, transparent 92%); }
 .conversion-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); align-items: start; gap: clamp(32px, 5vw, 88px); padding-block: 72px 96px; }
 .conversion-hero__copy { max-width: 660px; padding-top: 36px; color: #fff; }
 .conversion-hero__eyebrow { margin-bottom: 18px; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
@@ -947,7 +961,9 @@ img { display: block; max-width: 100%; }
   .marketing-hero::before { background: linear-gradient(90deg, #101820ed 0%, #101820bd 72%, #1018207a 100%); }
   .marketing-hero--large > .hero-content { min-height: 560px; }
   .home-hero > img, .home-hero .hero-background__image { object-position: 68% center; }
-  .home-hero::before { background: linear-gradient(180deg, #101820f5 0%, #101820dd 55%, #10182077 100%); }
+  .marketing-hero.home-hero::before {
+    background: linear-gradient(180deg, #0b1d33eb 0%, #0b1d33c8 36%, #0b1d3370 58%, #0b1d3328 72%, transparent 88%);
+  }
 }
 @media (max-width: 760px) {
   .conversion-footer__inner { min-height: 0; flex-wrap: wrap; justify-content: flex-start; gap: 12px 20px; padding-block: 18px; }

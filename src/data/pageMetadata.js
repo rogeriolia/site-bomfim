@@ -20,14 +20,14 @@ export function getPageMetadata(pathname) {
     }
   }
   const thankYouPages = {
-    '/obrigado/cotacao': { title: 'Pedido de cotação recebido', heading: 'Recebemos seu pedido de cotação.', description: 'A equipe Bomfim vai continuar a conversa pelo contato informado.', image: '/assets/visuals-2026/05-hero-corredores.webp', area: 'conversion', indexable: false },
+    '/obrigado/cotacao': { title: 'Pedido de cotação recebido', heading: 'Recebemos seu pedido de cotação.', description: 'A equipe Bomfim vai continuar a conversa pelo contato informado.', image: '/assets/visuals-2026/18-hero-corredor-cabine-branca.webp', area: 'conversion', indexable: false },
     '/obrigado/embarques-frequentes': { title: 'Solicitação recebida', heading: 'Vamos avaliar sua rotina.', description: 'O time comercial dará sequência pelo contato informado.', image: '/assets/visuals-2026/16-hero-home-recorrente.webp', area: 'conversion', indexable: false },
     '/obrigado/comercial': { title: 'Contato comercial recebido', heading: 'Recebemos sua solicitação.', description: 'A equipe comercial vai analisar o contexto da sua operação e retornar pelo contato informado.', image: '/assets/visuals-2026/04-hero-atendimento.webp', area: 'conversion', indexable: false },
   }
   if (thankYouPages[pathname]) return thankYouPages[pathname]
   const paidPages = {
-    '/lp/cotacao': { title: 'Solicitar cotação', heading: 'Cote seu próximo embarque.', description: 'Deixe seu contato para iniciar uma cotação de transporte empresarial com a equipe Bomfim.', image: '/assets/visuals-2026/05-hero-corredores.webp', area: 'conversion', indexable: false },
-    '/lp/cotacao-completa': { title: 'Cotação por rota', heading: 'Vamos começar pela sua rota.', description: 'Escolha cidades ou CEPs na cobertura Bomfim e deixe seu contato para continuar com atendimento pessoal.', image: '/assets/visuals-2026/05-hero-corredores.webp', area: 'conversion', indexable: false },
+    '/lp/cotacao': { title: 'Solicitar cotação', heading: 'Cote seu próximo embarque.', description: 'Deixe seu contato para iniciar uma cotação de transporte empresarial com a equipe Bomfim.', image: '/assets/visuals-2026/18-hero-corredor-cabine-branca.webp', area: 'conversion', indexable: false },
+    '/lp/cotacao-completa': { title: 'Cotação por rota', heading: 'Vamos começar pela sua rota.', description: 'Escolha cidades ou CEPs na cobertura Bomfim e deixe seu contato para continuar com atendimento pessoal.', image: '/assets/visuals-2026/18-hero-corredor-cabine-branca.webp', area: 'conversion', indexable: false },
     '/lp/embarques-frequentes': { title: 'Embarques frequentes', heading: 'Planeje seus embarques.', description: 'Converse com a equipe Bomfim sobre os embarques frequentes da sua empresa.', image: '/assets/visuals-2026/16-hero-home-recorrente.webp', area: 'conversion', indexable: false },
     '/lp/falar-comercial': { title: 'Falar com o comercial', heading: 'Vamos planejar sua operação.', description: 'Deixe seu contato e converse com a equipe comercial Bomfim sobre sua operação.', image: '/assets/visuals-2026/04-hero-atendimento.webp', area: 'conversion', indexable: false },
   }
@@ -53,7 +53,7 @@ export function getPageMetadata(pathname) {
   if (article) return { title: article.title, heading: article.title, description: article.summary, image: article.image, imageAlt: article.imageAlt, area: 'content', type: 'article', indexable: true }
   const route = routes.find(item => pathname === `/rotas/${item.id}`)
   if (route) return { title: `${route.origin} para ${route.destination}: distribuição e estoques`, heading: `${route.origin} → ${route.destination}`, description: `Planeje a distribuição de ${route.origin} para ${route.destination}. Confira os pontos de referência e reúna as informações para avaliar sua operação com a Bomfim.`, image: getRouteImage(route), area: 'institutional', indexable: true }
-  return { title: 'Página não encontrada', heading: 'Página não encontrada', description: 'O endereço solicitado não foi encontrado. Explore as soluções, rotas e conteúdos da Bomfim Cargas.', image: '/assets/visuals-2026/05-hero-corredores.webp', area: 'utility', indexable: false }
+  return { title: 'Página não encontrada', heading: 'Página não encontrada', description: 'O endereço solicitado não foi encontrado. Explore as soluções, rotas e conteúdos da Bomfim Cargas.', image: '/assets/visuals-2026/18-hero-corredor-cabine-branca.webp', area: 'utility', indexable: false }
 }
 
 export function applyPageMetadata(pathname) {

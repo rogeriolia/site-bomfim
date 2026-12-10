@@ -5,7 +5,7 @@ export const visualLibrary = [
   { id: '02', file: '02-hero-estrutura.webp', title: 'Estrutura em movimento', use: 'Hero da página Estrutura', alt: 'Profissionais conferindo cargas em um centro de distribuição' },
   { id: '03', file: '03-hero-coleta.webp', title: 'Coleta urbana', use: 'Home recorrente e coleta', alt: 'Caminhão leve em ponto de coleta de carga' },
   { id: '04', file: '04-hero-atendimento.webp', title: 'Atendimento operacional', use: 'Landing de consideração', alt: 'Profissional de atendimento acompanha documentos de transporte' },
-  { id: '05', file: '05-hero-corredores.webp', title: 'Corredores rodoviários', use: 'Hero da home e campanhas', alt: 'Caminhão de carga em corredor rodoviário ao entardecer' },
+  { id: '05', file: '05-hero-corredores.webp', title: 'Corredores rodoviários', use: 'Legado — preferir 18 no hero', alt: 'Caminhão de carga em corredor rodoviário ao entardecer' },
   { id: '06', file: '06-conferencia.webp', title: 'Conferência de carga', use: 'Home e solução de carga fracionada', alt: 'Equipe confere cargas paletizadas e documentos' },
   { id: '07', file: '07-carregamento.webp', title: 'Carregamento', use: 'Soluções e processo de embarque', alt: 'Equipe coordena o carregamento de caminhão no centro de distribuição' },
   { id: '08', file: '08-motorista.webp', title: 'Motorista e coordenação', use: 'Embarques recorrentes', alt: 'Motorista e coordenador conferem manifesto ao lado de caminhão' },
