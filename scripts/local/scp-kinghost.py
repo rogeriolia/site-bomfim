@@ -1,6 +1,7 @@
 """Envia um arquivo para a KingHost via SFTP (senha ou chave no .env)."""
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -10,6 +11,9 @@ env_text = (ROOT / ".env").read_text(encoding="utf-8")
 
 
 def get(key: str) -> str:
+    override = os.environ.get(key, "").strip()
+    if override:
+        return override
     m = re.search(rf"^{re.escape(key)}=(.*)$", env_text, re.M)
     return m.group(1).strip().strip('"') if m else ""
 
@@ -17,12 +21,13 @@ def get(key: str) -> str:
 def connect():
     import paramiko
 
-    host = get("BOMFIM_SSH_HOST") or get("DB_HOST") or "177.153.59.252"
-    port = int(get("BOMFIM_SSH_PORT") or "22")
     tunnel = get("BOMFIM_SSH_TUNNEL")
-    user = get("BOMFIM_SSH_USER") or "bomfim"
+    host = get("BOMFIM_SSH_HOST") or get("DB_HOST") or "177.153.59.252"
     if tunnel and "@" in tunnel:
-        user = tunnel.split("@", 1)[0]
+        user, host = tunnel.split("@", 1)
+    else:
+        user = get("BOMFIM_SSH_USER") or "bomfim"
+    port = int(get("BOMFIM_SSH_PORT") or "22")
     password = get("BOMFIM_SSH_PASSWORD")
     key_path = get("BOMFIM_SSH_KEY")
     client = paramiko.SSHClient()

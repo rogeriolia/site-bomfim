@@ -8,7 +8,7 @@ API: FastAPI na porta **5183** (só `127.0.0.1`) + MySQL no mesmo servidor.
 | O quê | Caminho |
 |--------|---------|
 | Código + venv + `.env` | `~/site-bomfim/` |
-| Site no Apache (HTML/JS/CSS) | `~/htdocs/bomfim-v2.4lia.com.br/site-bomfim/` |
+| Site público (HTML/JS/CSS) | `~/htdocs/bomfim-v2.4lia.com.br/site-bomfim/` via front `:8090` (nginx deve repassar para 8090, **não** só `/opt/site-bomfim/dist`) |
 | Deploy do PC | `npm run deploy:kinghost` (preenche as duas pastas acima) |
 
 O domínio na pasta `htdocs` hoje só tem `.well-known` — o primeiro deploy cria a subpasta `site-bomfim/`.

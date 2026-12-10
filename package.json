@@ -12,7 +12,9 @@
     "deploy": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/publish-production.ps1",
     "test:ssh": "python scripts/local/probe-kinghost-ssh.py",
     "scan:ssh-ports": "python scripts/local/scan-ssh-ports.py",
-    "deploy:kinghost": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/deploy-kinghost.ps1"
+    "deploy:kinghost": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/deploy-kinghost.ps1",
+    "deploy:kinghost:prod": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/deploy-kinghost.ps1 -Production",
+    "deploy:www-4lia": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/deploy-www-4lia.ps1"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

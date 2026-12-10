@@ -1,0 +1,3 @@
+# Raiz ~/htdocs/bomfim-v2.4lia.com.br/ — compatibilidade com HTML/JS antigos que pediam /assets/* na raiz do domínio.
+RewriteEngine On
+RewriteRule ^assets/(.*)$ /site-bomfim/assets/$1 [L]

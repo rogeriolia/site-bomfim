@@ -89,6 +89,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Location", "/site-bomfim/")
             self.end_headers()
             return
+        if path.startswith("/assets/"):
+            self._serve_static(f"{SPA_PREFIX}assets/{path[len('/assets/'):]}", head_only)
+            return
         self._serve_static(path, head_only)
 
     def _proxy_api(self, head_only: bool) -> None:
@@ -143,6 +146,15 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", ctype or "application/octet-stream")
         self.send_header("Content-Length", str(file_path.stat().st_size))
+        if file_path.name in {"index.html", "deploy-boot.js"} or path.rstrip("/").endswith(
+            "site-bomfim"
+        ):
+            self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+            self.send_header("Pragma", "no-cache")
+            self.send_header("Expires", "0")
+            self.send_header("Clear-Site-Data", '"cache"')
+        elif "/assets/" in path and file_path.suffix in {".js", ".css", ".woff2", ".webp"}:
+            self.send_header("Cache-Control", "public, max-age=86400, must-revalidate")
         self.end_headers()
         if not head_only:
             self.wfile.write(file_path.read_bytes())

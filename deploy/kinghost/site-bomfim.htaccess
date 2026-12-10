@@ -4,6 +4,28 @@ DirectoryIndex index.html
 RewriteEngine On
 RewriteBase /site-bomfim/
 
+# Após deploy, index antigo em cache apontava para chunks apagados (tela em branco / “site velho”).
+<IfModule mod_headers.c>
+  <Files "index.html">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+    Header set Clear-Site-Data "\"cache\""
+  </Files>
+  <Files "deploy-boot.js">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+    Header set Clear-Site-Data "\"cache\""
+  </Files>
+  <FilesMatch "^assets/.+\.(js|css|woff2)$">
+    Header set Cache-Control "public, max-age=86400, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "^assets/visuals-2026/.+\.webp$">
+    Header set Cache-Control "public, max-age=86400, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
 RewriteRule ^api/(.*)$ http://127.0.0.1:5183/api/$1 [P,L]
 
 RewriteRule ^assets/ - [L]
