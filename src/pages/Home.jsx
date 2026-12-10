@@ -22,6 +22,13 @@ const services = [
   { slug: 'distribuicao-personalizada', name: 'Distribuição personalizada', intro: 'Entregas em várias cidades e transferências entre filiais.', image: '/assets/visuals-2026/14-distribuicao-urbana.webp' },
 ]
 
+const operationStats = [
+  { value: '21 mil+', label: 'entregas realizadas por mês' },
+  { value: '5.400 t', label: 'transportadas por mês' },
+  { value: '400+', label: 'colaboradores diretos' },
+  { value: '8', label: 'unidades no Nordeste' },
+]
+
 function DiscoveryHome() {
   const [heroTitle] = useState(() => resolveHomeHeroTitle())
 
@@ -51,7 +58,7 @@ function DiscoveryHome() {
       </MarketingHero>
 
       <section aria-label="Acessos rápidos" className="home-entry-actions container-site">
-        <div className="grid md:grid-cols-3">
+        <div className="home-entry-actions__grid" data-scroll-reveal>
           {quickLinks.map(({ icon: Icon, ...item }) => {
             const content = (
               <>
@@ -63,8 +70,7 @@ function DiscoveryHome() {
                 <ArrowRight size={17} aria-hidden="true" className="shrink-0 text-[var(--brand)]" />
               </>
             )
-            const className =
-              'group flex min-h-24 w-full items-center gap-4 border-b border-[var(--line)] px-5 py-4 text-left last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0'
+            const className = 'home-entry-actions__item group'
             return item.action ? (
               <button key={item.title} type="button" onClick={() => window.dispatchEvent(new Event('bomfim:track'))} className={className}>
                 {content}
@@ -80,7 +86,7 @@ function DiscoveryHome() {
 
       <section className="home-solutions" aria-labelledby="home-solutions-title">
         <div className="container-site">
-          <div className="home-solutions__header">
+          <div className="home-solutions__header" data-scroll-reveal>
             <div>
               <h2 id="home-solutions-title" className="heading">
                 Rotas e serviços no Nordeste
@@ -92,8 +98,14 @@ function DiscoveryHome() {
             </Link>
           </div>
           <div className="home-solutions__cards">
-            {services.map(service => (
-              <SolutionCard key={service.slug} service={service} image={service.image} showAction={false} />
+            {services.map((service, index) => (
+              <SolutionCard
+                key={service.slug}
+                service={service}
+                image={service.image}
+                showAction={false}
+                scrollRevealDelay={index * 50}
+              />
             ))}
           </div>
         </div>
@@ -101,29 +113,19 @@ function DiscoveryHome() {
 
       <section className="home-proof" aria-labelledby="home-proof-title">
         <div className="container-site">
-          <div className="home-proof__intro">
+          <div className="home-proof__intro" data-scroll-reveal>
             <h2 id="home-proof-title" className="heading">
               Números da operação em 2025
             </h2>
             <p>Dados de janeiro a dezembro de 2025.</p>
           </div>
           <div className="home-proof__stats">
-            <div>
-              <strong>21 mil+</strong>
-              <span>entregas realizadas por mês</span>
-            </div>
-            <div>
-              <strong>5.400 t</strong>
-              <span>transportadas por mês</span>
-            </div>
-            <div>
-              <strong>400+</strong>
-              <span>colaboradores diretos</span>
-            </div>
-            <div>
-              <strong>8</strong>
-              <span>unidades no Nordeste</span>
-            </div>
+            {operationStats.map((stat, index) => (
+              <div key={stat.label} data-scroll-reveal style={{ '--reveal-delay': `${index * 55}ms` }}>
+                <strong>{stat.value}</strong>
+                <span>{stat.label}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -137,6 +139,7 @@ function DiscoveryHome() {
         href="/estrutura"
         action="Conhecer a estrutura"
         reverse
+        scrollReveal
       />
 
       <ContentShowcase homeCopy />

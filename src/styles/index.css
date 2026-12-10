@@ -71,15 +71,15 @@ img { display: block; max-width: 100%; }
 .home-solutions__list li > p { padding-left: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
 .home-proof { background: var(--dark); color: #fff; padding-block: clamp(48px, 6vw, 78px); }
 .home-proof .eyebrow { color: #ff7187; }
-.home-proof__intro { max-width: 650px; }
-.home-proof__intro h2 { margin-top: 12px; font-size: clamp(2rem, 3.5vw, 3rem); }
+.home-proof__intro { max-width: none; }
+.home-proof__intro h2 { margin-top: 12px; max-width: 22ch; font-size: clamp(2rem, 3.5vw, 3rem); }
 .home-proof__intro p:last-child { margin-top: 16px; color: #ffffffb8; line-height: 1.7; }
-.home-proof__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 42px; border-top: 1px solid #ffffff24; border-bottom: 1px solid #ffffff24; }
-.home-proof__stats > div { display: grid; gap: 8px; padding: 24px 18px 24px 0; }
-.home-proof__stats > div + div { border-left: 1px solid #ffffff24; padding-left: 18px; }
-.home-proof__stats strong { font-family: Manrope, sans-serif; font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -.05em; }
+.home-proof__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(24px, 3vw, 40px); row-gap: clamp(24px, 2.5vw, 32px); margin-top: 36px; }
+.home-proof__stats > div { display: grid; gap: 8px; padding: 0; }
+.home-proof__stats strong { font-family: Manrope, sans-serif; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; letter-spacing: -.05em; color: #fff; }
 .home-proof__stats span { color: #ffffffa8; font-size: .88rem; line-height: 1.4; }
-@media (max-width: 767px) { .home-proof__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home-proof__stats > div:nth-child(odd) { border-left: 0; padding-left: 0; } .home-proof__stats > div:nth-child(n+3) { border-top: 1px solid #ffffff24; } }
+@media (max-width: 767px) { .home-proof__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 28px; } }
+@media (max-width: 420px) { .home-proof__stats { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 767px) { .editorial-feature { padding-block: 40px; } .editorial-feature__grid { grid-template-columns: minmax(0, 1fr); gap: 26px; } .editorial-feature--reverse .editorial-feature__content, .editorial-feature--reverse .editorial-feature__image { order: initial; } .editorial-feature__image { aspect-ratio: 1672 / 941; object-fit: contain; } .editorial-feature__content h2 { font-size: clamp(1.8rem, 7vw, 2.35rem); } .home-solutions__list { gap: 10px; margin-top: 20px; } }
 .home-quality-section { background: linear-gradient(90deg, #fffffff5 0%, #ffffffdb 42%, #ffffffad 100%), url('/assets/visuals-2026/13-qualidade.webp') center / cover no-repeat; }
 .content-feature-hero { position: relative; isolation: isolate; display: flex; min-height: 520px; align-items: center; overflow: hidden; background: var(--dark-deep); color: #fff; }
@@ -177,7 +177,10 @@ img { display: block; max-width: 100%; }
   filter: brightness(1.06) saturate(1.04);
 }
 .home-entry-actions { position: relative; z-index: 2; margin-top: -36px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; box-shadow: 0 12px 28px #10233b12; }
-.home-entry-actions a:hover, .home-entry-actions button:hover { background: var(--canvas); }
+.home-entry-actions__grid { display: grid; gap: 12px; padding: 12px; }
+@media (min-width: 768px) { .home-entry-actions__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 16px; } }
+.home-entry-actions__item { display: flex; min-height: 6rem; width: 100%; align-items: center; gap: 1rem; border: 0; border-radius: var(--radius-sm); padding: 1rem 1.25rem; background: transparent; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: background var(--motion-fast) ease; }
+.home-entry-actions a:hover, .home-entry-actions button:hover, .home-entry-actions__item:hover { background: var(--canvas); }
 .marketing-hero--compact > .hero-content { min-height: 320px; }
 .marketing-hero--campaign > .hero-content { min-height: 580px; }
 .returning-home-hero { position: relative; isolation: isolate; min-height: 530px; overflow: hidden; background: var(--dark-deep); color: #fff; }
@@ -378,6 +381,11 @@ img { display: block; max-width: 100%; }
 .scroll-pending { opacity: 0; }
 .scroll-entered { animation: section-enter 240ms var(--motion-ease) backwards; }
 @keyframes section-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+[data-scroll-reveal] { --reveal-y: 14px; --reveal-duration: 400ms; --reveal-delay: 0ms; }
+.scroll-reveal-pending { opacity: 0; }
+.scroll-reveal-entered { animation: scroll-reveal var(--reveal-duration) var(--motion-ease) var(--reveal-delay) backwards; }
+@keyframes scroll-reveal { from { opacity: 0; transform: translateY(var(--reveal-y)); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 767px) { [data-scroll-reveal] { --reveal-y: 8px; --reveal-duration: 300ms; } }
 .page-surface { min-height: 65svh; }
 .page-surface--admin { min-height: 100svh; }
 .page-surface main > :first-child h1 { animation: page-arrive 160ms var(--motion-ease); }
@@ -392,7 +400,7 @@ img { display: block; max-width: 100%; }
 .route-loading h1 { font-size: clamp(20px, 4vw, 28px); font-weight: 700; }
 .route-loading__retry { min-height: 48px; padding: 12px 24px; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 700; }
 .route-loading > a { text-underline-offset: 4px; text-decoration: underline; }
-@media (prefers-reduced-motion: reduce) { .scroll-pending { opacity: 1; } .page-surface main > :first-child h1, .scroll-entered, .navigation-progress::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .scroll-pending, .scroll-reveal-pending { opacity: 1; } .page-surface main > :first-child h1, .scroll-entered, .scroll-reveal-entered, .navigation-progress::after { animation: none; } }
 .site-header__mega-wrap { animation: menu-enter var(--motion-fast) var(--motion-ease) both; }
 @keyframes menu-enter { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 .article-image-link:hover img, .article-image-link:focus-visible img { transform: scale(1.02); }
