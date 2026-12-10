@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-const VISUALS_RELEASE = '20261210-zip'
+const VISUALS_RELEASE = '20261210-cabines'
 
 function deployBootScript(stamp) {
   const epoch = `${stamp}-cachefix`
@@ -30,8 +30,14 @@ export default defineConfig(({ command, mode }) => {
         name: 'bomfim-public-assets-in-subdirectory',
         enforce: 'pre',
         transform(code, id) {
-          if (command !== 'build' || !id.includes('/src/') || !/\.(jsx?|json)$/.test(id)) return null
-          return code.includes('/assets/') ? code.replaceAll('/assets/', `${base}assets/`) : null
+          if (command !== 'build' || !id.includes('/src/')) return null
+          if (!/\.(jsx?|json|css)$/.test(id) || !code.includes('/assets/')) return null
+          let next = code.replaceAll('/assets/', `${base}assets/`)
+          next = next.replace(
+            /(\/site-bomfim\/assets\/visuals-2026\/[A-Za-z0-9_-]+\.webp)(?!\?v=)/g,
+            `$1?v=${VISUALS_RELEASE}`,
+          )
+          return next === code ? null : next
         },
       },
       react(),

@@ -61,4 +61,13 @@ if [[ -z "$HERO_SHA" || "$HERO_SHA" != "$EXPECTED_HERO_SHA" ]]; then
   exit 1
 fi
 
-echo "ok: deploy verificado ($LOCAL_JS) + imagens ZIP (18-hero)"
+HERO18_SHA=$(sha256sum "$WEB/assets/visuals-2026/18-hero-corredor-cabine-branca.webp" 2>/dev/null | awk '{print $1}')
+for alias in 05-hero-corredores.webp 17-banner-cobertura.webp; do
+  A_SHA=$(sha256sum "$WEB/assets/visuals-2026/$alias" 2>/dev/null | awk '{print $1}')
+  if [[ -z "$A_SHA" || "$A_SHA" != "$HERO18_SHA" ]]; then
+    echo "ERRO: $alias ($A_SHA) deve ser o mesmo arquivo que 18-hero ($HERO18_SHA)."
+    exit 1
+  fi
+done
+
+echo "ok: deploy verificado ($LOCAL_JS) + imagens ZIP (18-hero + aliases 05/17)"

@@ -90,7 +90,7 @@ img { display: block; max-width: 100%; }
 .content-feature-hero__copy .eyebrow { color: #ff627b; }
 .content-feature-hero__copy p:not(.eyebrow) { color: #f4f6f9; }
 @media (max-width: 767px) { .content-feature-hero { min-height: 480px; align-items: flex-end; } .content-feature-hero__image { object-position: 60% center; } .content-feature-hero::before { background: linear-gradient(0deg, #0b1d33f8 0%, #0b1d33dc 47%, #0b1d3359 100%); } .content-feature-hero__inner { padding-block: 80px 48px; } .content-feature-hero__copy { max-width: 500px; } }
-.returning-route-section { background: linear-gradient(90deg, #f5f7faf7 0%, #f5f7faee 48%, #f5f7fad9 100%), url('/assets/visuals-2026/17-banner-cobertura.webp') center / cover no-repeat; }
+.returning-route-section { background: linear-gradient(90deg, #f5f7faf7 0%, #f5f7faee 48%, #f5f7fad9 100%), url('/assets/visuals-2026/18-hero-corredor-cabine-branca.webp') center / cover no-repeat; }
 .surface { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); }
 .shadow-soft { box-shadow: 0 14px 35px rgba(16, 35, 59, .07); }
 .line-accent { width: 48px; height: 4px; border-radius: 99px; background: var(--brand); }
