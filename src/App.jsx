@@ -69,6 +69,12 @@ function PageNavigation({ location }) {
     applyPageMetadata(location.pathname)
     const route = `${location.pathname}${location.hash}`
     if (route !== previousRoute.current) {
+      window.dataLayer = window.dataLayer || []
+      window.dataLayer.push({
+        event: 'page_view',
+        page_path: location.pathname + location.search + location.hash,
+        page_title: document.title,
+      })
       const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null
       if (target) target.scrollIntoView({ behavior: previousPath.current === location.pathname && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' })
       else if (navigationType === 'POP' && scrollPositions.current.has(location.key)) window.scrollTo({ top: scrollPositions.current.get(location.key), behavior: 'instant' })
