@@ -23,7 +23,7 @@ fi
 
 # shellcheck disable=SC1091
 source "$VENV/bin/activate"
-pip install -q -r requirements.txt
+"$VENV/bin/python" -m pip install -q -r requirements.txt
 
 UNIT="bomfim-site-api"
 EXAMPLE="$ROOT/deploy/systemd/${UNIT}.service.example"
