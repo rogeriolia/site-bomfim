@@ -21,17 +21,21 @@ if (-not (Test-Path $KeyPath)) {
   exit 1
 }
 $sshBase = @("-i", $KeyPath, "-o", "BatchMode=yes", "-p", $SshPort)
+$gitSha = (git -C $root rev-parse HEAD 2>$null).Trim()
+if (-not $gitSha) { $gitSha = "main" }
 
 $bootstrap = @"
 set -e
-curl -fsSL https://raw.githubusercontent.com/rogeriolia/site-bomfim/main/scripts/server/bootstrap-from-github.sh -o /tmp/bootstrap.sh
+curl -fsSL https://raw.githubusercontent.com/rogeriolia/site-bomfim/$gitSha/scripts/server/bootstrap-from-github.sh -o /tmp/bootstrap.sh
 bash /tmp/bootstrap.sh
-if [[ -x /opt/site-bomfim/scripts/server/sync-nginx-bomfim-v2.sh ]]; then
-  bash /opt/site-bomfim/scripts/server/sync-nginx-bomfim-v2.sh || true
+ROOT="/opt/site-bomfim"
+[[ -d "`$HOME/site-bomfim/dist" ]] && ROOT="`$HOME/site-bomfim"
+if [[ -x "`$ROOT/scripts/server/sync-nginx-bomfim-v2.sh" ]]; then
+  bash "`$ROOT/scripts/server/sync-nginx-bomfim-v2.sh" || true
 fi
-if [[ -x /opt/site-bomfim/scripts/server/sync-nginx.sh ]]; then
-  bash /opt/site-bomfim/scripts/server/sync-nginx.sh || true
+if [[ -x "`$ROOT/scripts/server/sync-nginx.sh" ]]; then
+  bash "`$ROOT/scripts/server/sync-nginx.sh" || true
 fi
 "@
-Write-Host "Publicando em $HostTarget porta $SshPort (main -> /opt/site-bomfim)."
+Write-Host "Publicando em $HostTarget porta $SshPort (main -> /opt/site-bomfim ou ~/site-bomfim)."
 ssh @sshBase $HostTarget $bootstrap
