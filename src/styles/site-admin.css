@@ -299,6 +299,179 @@
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
+.site-admin__db-summary {
+  cursor: pointer;
+  font-size: .72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  list-style: none;
+}
+.site-admin__db-summary::-webkit-details-marker { display: none; }
+.site-admin__db-status[open] .site-admin__db-summary { margin-bottom: 10px; }
+.site-admin__db-status .site-admin__db-list { padding-top: 4px; }
+
+.site-admin__nav-advanced {
+  margin-top: 4px;
+  padding-left: 4px;
+  border-left: 2px solid var(--line);
+  margin-left: 10px;
+}
+.site-admin__nav-advanced-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  padding: 8px 10px;
+  font-size: .78rem;
+  font-weight: 800;
+  text-align: left;
+  color: var(--muted);
+  cursor: pointer;
+}
+.site-admin__nav-advanced.is-open .site-admin__nav-advanced-toggle .site-admin__nav-chevron {
+  transform: rotate(180deg);
+}
+.site-admin__nav-advanced-item {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  padding: 8px 10px 8px 14px;
+  font-size: .8rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.site-admin__nav-advanced-item.is-active {
+  background: #fff4f6;
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.site-admin__page-visits-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.site-admin__preset {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  padding: 8px 14px;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.site-admin__preset.is-active {
+  border-color: var(--brand);
+  background: #fff4f6;
+  color: var(--brand);
+}
+.site-admin__page-visits-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.site-admin__stat-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+@media (max-width: 720px) {
+  .site-admin__stat-cards { grid-template-columns: 1fr; }
+}
+.site-admin__stat-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: #fff;
+}
+.site-admin__stat-label {
+  margin: 0;
+  font-size: .75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+.site-admin__stat-value {
+  margin: 6px 0 0;
+  font-size: 2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.site-admin__table--page-visits .site-admin__th--rank,
+.site-admin__table--page-visits .site-admin__td--rank {
+  width: 2.5rem;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 700;
+}
+.site-admin__table--page-visits .site-admin__th--num,
+.site-admin__table--page-visits .site-admin__td--num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.site-admin__visit-count {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.site-admin__page-title {
+  display: block;
+  font-size: .9rem;
+  margin-bottom: 4px;
+}
+.site-admin__path-muted {
+  display: block;
+  font-size: .72rem;
+  color: var(--muted);
+  font-weight: 500;
+  word-break: break-all;
+}
+.site-admin__visit-bar-wrap {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  align-items: center;
+  gap: 8px;
+  min-width: 120px;
+}
+.site-admin__visit-pct {
+  font-size: .78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.site-admin__visit-bar {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: #eef0f4;
+  overflow: hidden;
+}
+.site-admin__visit-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--brand);
+  min-width: 2px;
+}
+.site-admin__table--page-visits tfoot td {
+  border-top: 2px solid var(--line);
+  font-weight: 700;
+  padding-top: 12px;
+}
 .site-admin__db-list {
   list-style: none;
   margin: 0;

@@ -57,6 +57,7 @@ export default function SiteAdmin() {
   const [databases, setDatabases] = useState([])
   const [analyticsMeta, setAnalyticsMeta] = useState(null)
   const [analyticsLoading, setAnalyticsLoading] = useState(false)
+  const [visitSummary, setVisitSummary] = useState(null)
 
   async function loadSiteData() {
     const [mgr, unt] = await Promise.all([fetchAdminManagers(), fetchAdminUnits()])
@@ -226,11 +227,13 @@ export default function SiteAdmin() {
       onSectionChange={id => {
         setSection(id)
         setError('')
+        if (id !== 'page-visits') setVisitSummary(null)
       }}
       onLogout={onLogout}
       status={status}
       error={error}
       databases={databases}
+      visitSummary={visitSummary}
     >
       {section === 'leads-kanban' && (
         leadsLoading && leads.length === 0
@@ -253,7 +256,9 @@ export default function SiteAdmin() {
 
       {section === 'form-coverage' && <AdminFormCoverage />}
 
-      {section === 'page-visits' && <AdminPageVisits />}
+      {section === 'page-visits' && (
+        <AdminPageVisits onSummary={setVisitSummary} />
+      )}
 
       {section === 'campaign-access' && <AdminCampaignAccess />}
 

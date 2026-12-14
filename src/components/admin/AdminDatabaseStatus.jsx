@@ -2,8 +2,8 @@ export default function AdminDatabaseStatus({ databases }) {
   if (!databases?.length) return null
 
   return (
-    <div className="site-admin__db-status" aria-label="Bancos de dados">
-      <p className="site-admin__nav-label">Dados</p>
+    <details className="site-admin__db-status">
+      <summary className="site-admin__db-summary">Conexão com banco</summary>
       <ul className="site-admin__db-list">
         {databases.map(db => (
           <li key={db.key} className={db.connected ? 'is-ok' : 'is-warn'}>
@@ -23,6 +23,6 @@ export default function AdminDatabaseStatus({ databases }) {
           </li>
         ))}
       </ul>
-    </div>
+    </details>
   )
 }

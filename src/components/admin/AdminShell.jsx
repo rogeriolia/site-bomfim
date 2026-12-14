@@ -4,10 +4,15 @@ import { ChevronDown, Eye, EyeOff } from 'lucide-react'
 import BrandMark from '../BrandMark.jsx'
 import { Button } from '../UI.jsx'
 import AdminDatabaseStatus from './AdminDatabaseStatus.jsx'
-import { ANALYTICS_TABLE_SECTIONS } from '../../data/adminAnalyticsTables.js'
+import {
+  ANALYTICS_ADVANCED_SECTIONS,
+  ANALYTICS_PRIMARY_SECTIONS,
+  ANALYTICS_TABLE_SECTIONS,
+  isAdvancedAnalyticsSection,
+} from '../../data/adminAnalyticsTables.js'
 
 export const NAV_GROUPS = [
-  { id: 'site', label: 'Site', collapsible: false },
+  { id: 'site', label: 'Site', collapsible: true },
   { id: 'bomfim_analytics', label: 'Dados', collapsible: true },
 ]
 
@@ -19,18 +24,45 @@ const SITE_SECTIONS = [
   { id: 'managers', label: 'Gerentes', group: 'site' },
 ]
 
-const ANALYTICS_SECTIONS = [
-  ...ANALYTICS_TABLE_SECTIONS.map(item => ({
-    id: item.id,
-    label: item.label,
-    group: 'bomfim_analytics',
-  })),
+const ANALYTICS_PRIMARY_NAV = ANALYTICS_PRIMARY_SECTIONS.map(item => ({
+  id: item.id,
+  label: item.label,
+  group: 'bomfim_analytics',
+}))
+
+const ANALYTICS_ADVANCED_NAV = ANALYTICS_ADVANCED_SECTIONS.map(item => ({
+  id: item.id,
+  label: item.label,
+  group: 'bomfim_analytics',
+  advanced: true,
+}))
+
+export const ADMIN_SECTIONS = [
+  ...SITE_SECTIONS,
+  ...ANALYTICS_PRIMARY_NAV,
+  ...ANALYTICS_ADVANCED_NAV,
 ]
 
-export const ADMIN_SECTIONS = [...SITE_SECTIONS, ...ANALYTICS_SECTIONS]
+function isSiteSectionId(sectionId) {
+  return SITE_SECTIONS.some(s => s.id === sectionId)
+}
 
 function isAnalyticsSectionId(sectionId) {
-  return ANALYTICS_SECTIONS.some(s => s.id === sectionId)
+  return ANALYTICS_TABLE_SECTIONS.some(s => s.id === sectionId)
+}
+
+function headerSubtitleFor(section, databases, visitSummary) {
+  if (section === 'page-visits' && visitSummary) {
+    return `${visitSummary.periodLabel} · ${visitSummary.totalViews} visitas`
+  }
+  const analytics = databases?.find(d => d.key === 'analytics' && d.connected)
+  if (analytics && (section === 'leads-kanban' || section === 'leads-list')) {
+    return `${analytics.recordCount ?? 0} leads no funil`
+  }
+  if (analytics?.connected) {
+    return 'Banco de analytics conectado'
+  }
+  return 'Sessão segura'
 }
 
 export default function AdminShell({
@@ -46,14 +78,19 @@ export default function AdminShell({
   status,
   error,
   databases,
+  visitSummary,
   children,
 }) {
   const [showPassword, setShowPassword] = useState(false)
-  const [analyticsOpen, setAnalyticsOpen] = useState(false)
+  const [siteOpen, setSiteOpen] = useState(true)
+  const [analyticsOpen, setAnalyticsOpen] = useState(true)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
 
   useEffect(() => {
+    if (isSiteSectionId(section)) setSiteOpen(true)
     if (isAnalyticsSectionId(section)) {
       setAnalyticsOpen(true)
+      if (isAdvancedAnalyticsSection(section)) setAdvancedOpen(true)
     }
   }, [section])
 
@@ -155,6 +192,39 @@ export default function AdminShell({
     )
   }
 
+  const renderNavGroup = (group, open, setOpen, items, extra) => (
+    <div
+      key={group.id}
+      className={`site-admin__nav-group site-admin__nav-group--collapsible${open ? ' is-open' : ''}`}
+    >
+      <button
+        type="button"
+        className="site-admin__nav-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen(v => !v)}
+      >
+        <span className="site-admin__nav-label">{group.label}</span>
+        <ChevronDown size={16} aria-hidden="true" className="site-admin__nav-chevron" />
+      </button>
+      {open && (
+        <>
+          {items.map(item => (
+            <button
+              key={item.id}
+              type="button"
+              className={section === item.id ? 'is-active' : ''}
+              aria-current={section === item.id ? 'page' : undefined}
+              onClick={() => onSectionChange(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+          {extra}
+        </>
+      )}
+    </div>
+  )
+
   return (
     <div className="site-admin-app">
       <aside className="site-admin__sidebar" aria-label="Menu do admin">
@@ -163,41 +233,44 @@ export default function AdminShell({
           <p className="site-admin__sidebar-title">Administração do site</p>
         </div>
         <nav className="site-admin__nav">
-          {NAV_GROUPS.map(group => {
-            const items = ADMIN_SECTIONS.filter(s => s.group === group.id)
-            const open = !group.collapsible || analyticsOpen
-            return (
-              <div
-                key={group.id}
-                className={`site-admin__nav-group${group.collapsible ? ' site-admin__nav-group--collapsible' : ''}${open ? ' is-open' : ''}`}
+          {renderNavGroup(
+            NAV_GROUPS[0],
+            siteOpen,
+            setSiteOpen,
+            SITE_SECTIONS,
+            null,
+          )}
+          {renderNavGroup(
+            NAV_GROUPS[1],
+            analyticsOpen,
+            setAnalyticsOpen,
+            ANALYTICS_PRIMARY_NAV,
+            <div
+              className={`site-admin__nav-advanced${advancedOpen ? ' is-open' : ''}`}
+            >
+              <button
+                type="button"
+                className="site-admin__nav-advanced-toggle"
+                aria-expanded={advancedOpen}
+                onClick={() => setAdvancedOpen(v => !v)}
               >
-                {group.collapsible ? (
-                  <button
-                    type="button"
-                    className="site-admin__nav-toggle"
-                    aria-expanded={open}
-                    onClick={() => setAnalyticsOpen(v => !v)}
-                  >
-                    <span className="site-admin__nav-label">{group.label}</span>
-                    <ChevronDown size={16} aria-hidden="true" className="site-admin__nav-chevron" />
-                  </button>
-                ) : (
-                  <p className="site-admin__nav-label">{group.label}</p>
-                )}
-                {open && items.map(item => (
+                <span>Avançado</span>
+                <ChevronDown size={14} aria-hidden="true" className="site-admin__nav-chevron" />
+              </button>
+              {advancedOpen &&
+                ANALYTICS_ADVANCED_NAV.map(item => (
                   <button
                     key={item.id}
                     type="button"
-                    className={section === item.id ? 'is-active' : ''}
+                    className={`site-admin__nav-advanced-item${section === item.id ? ' is-active' : ''}`}
                     aria-current={section === item.id ? 'page' : undefined}
                     onClick={() => onSectionChange(item.id)}
                   >
                     {item.label}
                   </button>
                 ))}
-              </div>
-            )
-          })}
+            </div>,
+          )}
         </nav>
         <AdminDatabaseStatus databases={databases} />
         <div className="site-admin__sidebar-foot">
@@ -213,12 +286,7 @@ export default function AdminShell({
               {ADMIN_SECTIONS.find(s => s.id === section)?.label || 'Admin'}
             </h1>
             <p className="site-admin__muted">
-              {(() => {
-                const analytics = databases?.find(d => d.key === 'analytics' && d.connected)
-                return analytics
-                  ? `${analytics.displayName || 'Dados'} · ${analytics.recordCount ?? 0} leads`
-                  : 'Sessão segura'
-              })()}
+              {headerSubtitleFor(section, databases, visitSummary)}
             </p>
           </div>
         </header>

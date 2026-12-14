@@ -110,10 +110,13 @@ export async function fetchAdminFormCoverage() {
   return readJson(response)
 }
 
-export async function fetchAdminPageViews({ since, until } = {}) {
+export async function fetchAdminPageViews({ since, until, all } = {}) {
   const params = new URLSearchParams()
-  if (since) params.set('since', since)
-  if (until) params.set('until', until)
+  if (all) params.set('all', '1')
+  else {
+    if (since) params.set('since', since)
+    if (until) params.set('until', until)
+  }
   const qs = params.toString()
   const response = await fetch(adminApi(`page-views.php${qs ? `?${qs}` : ''}`), {
     credentials: 'include',

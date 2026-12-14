@@ -91,15 +91,20 @@ Listagem e kanban incluem `utmSummary`, `utmSource`, `utmCampaign` e `hasAttribu
 
 Menu **Formulários e tags**: manifesto em [`src/data/leadFormCoverage.js`](src/data/leadFormCoverage.js) e `GET /api/admin/form-coverage.php` (paths permitidos na API).
 
-Teste rápido: abrir cada link “Abrir com tags” e enviar um lead de teste (`mod_test=true` nas LPs quando disponível). Validar na **Inbox** (filtro **Com tag**) ou em **Dados → Leads (tags e UTMs)**.
+Teste rápido: abrir cada link “Abrir com tags” e enviar um lead de teste (`mod_test=true` nas LPs quando disponível). Validar na **Inbox** (filtro **Com tag**).
+
+## Menu Site e Dados
+
+- **Site** (expansível): Pipeline, Inbox, Formulários e tags, Unidades, Gerentes.
+- **Dados** (expansível): **Visitas por página**, **Acessos com campanha**; submenu **Avançado** (tabelas SQL: sessões, eventos, cobertura, etc.).
+- Leads e UTMs no **Pipeline / Inbox**, não em grade SQL no menu.
+- **Conexão com banco** na sidebar fica em `<details>` recolhido (sem segundo título «Dados»).
 
 ## Visitas por página
 
-Cada navegação no site público envia `POST /api/page-view.php` (beacon em [`PageNavigation`](src/App.jsx) via [`recordPageView.js`](src/utils/recordPageView.js)), gravando `page_view` em `bomfim_events` **em todas as rotas** (exceto `/admin`), sem depender de envio de formulário nem de cookie de medição das LPs.
+Cada navegação no site público envia `POST /api/page-view.php` (beacon em [`PageNavigation`](src/App.jsx) via [`recordPageView.js`](src/utils/recordPageView.js)), gravando `page_view` em `bomfim_events` **em todas as rotas** (exceto `/admin`).
 
-Menu **Dados → Visitas por página**: `GET /api/admin/page-views.php` agrega visualizações e sessões únicas por `page_path` no período (`since` / `until`, padrão últimos 7 dias).
-
-**Leads (tags e UTMs)** continua sendo só conversões/formulários, não tráfego.
+Menu **Dados → Visitas por página**: `GET /api/admin/page-views.php` — totais em destaque, ranking por página, `%` do total. Período: `since`/`until` ou `all=1` (todo o período). UI com presets 7 dias, 30 dias e todo o período.
 
 ## Acessos com campanha
 
