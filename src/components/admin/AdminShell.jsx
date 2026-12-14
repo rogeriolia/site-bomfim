@@ -8,7 +8,7 @@ import { ANALYTICS_TABLE_SECTIONS } from '../../data/adminAnalyticsTables.js'
 
 export const NAV_GROUPS = [
   { id: 'site', label: 'Site', collapsible: false },
-  { id: 'bomfim_analytics', label: 'Analytics', collapsible: true },
+  { id: 'bomfim_analytics', label: 'Dados', collapsible: true },
 ]
 
 const SITE_SECTIONS = [
@@ -215,7 +215,7 @@ export default function AdminShell({
               {(() => {
                 const analytics = databases?.find(d => d.key === 'analytics' && d.connected)
                 return analytics
-                  ? `${analytics.name} · ${analytics.recordCount ?? 0} leads`
+                  ? `${analytics.displayName || 'Dados'} · ${analytics.recordCount ?? 0} leads`
                   : 'Sessão segura'
               })()}
             </p>

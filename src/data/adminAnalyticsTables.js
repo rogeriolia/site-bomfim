@@ -1,11 +1,11 @@
-/** ids de seção do admin → tabela em bomfim_analytics */
+/** ids de seção do admin → tabelas de dados (leads e telemetria) */
 export const ANALYTICS_TABLE_SECTIONS = [
-  { id: 'analytics-bomfim_leads', table: 'bomfim_leads', label: 'bomfim_leads' },
-  { id: 'analytics-bomfim_lead_status_history', table: 'bomfim_lead_status_history', label: 'bomfim_lead_status_history' },
-  { id: 'analytics-bomfim_sessions', table: 'bomfim_sessions', label: 'bomfim_sessions' },
-  { id: 'analytics-bomfim_events', table: 'bomfim_events', label: 'bomfim_events' },
-  { id: 'analytics-bomfim_coverage_checks', table: 'bomfim_coverage_checks', label: 'bomfim_coverage_checks' },
-  { id: 'analytics-bomfim_coverage_base', table: 'bomfim_coverage_base', label: 'bomfim_coverage_base' },
+  { id: 'analytics-bomfim_leads', table: 'bomfim_leads', label: 'Leads (tags e UTMs)' },
+  { id: 'analytics-bomfim_lead_status_history', table: 'bomfim_lead_status_history', label: 'Histórico do pipeline' },
+  { id: 'analytics-bomfim_sessions', table: 'bomfim_sessions', label: 'Sessões' },
+  { id: 'analytics-bomfim_events', table: 'bomfim_events', label: 'Eventos' },
+  { id: 'analytics-bomfim_coverage_checks', table: 'bomfim_coverage_checks', label: 'Consultas de cobertura' },
+  { id: 'analytics-bomfim_coverage_base', table: 'bomfim_coverage_base', label: 'Base de CEPs' },
 ]
 
 export function analyticsSectionTable(sectionId) {

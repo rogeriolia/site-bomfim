@@ -331,6 +331,7 @@ def admin_status(_admin: None = Depends(require_admin)) -> JSONResponse:
     analytics: dict[str, Any] = {
         "key": "analytics",
         "name": "bomfim_analytics",
+        "displayName": "Dados",
         "purpose": "Leads e telemetria",
         "configured": bool(settings.bomfim_database_url.strip()),
         "connected": False,
@@ -340,6 +341,7 @@ def admin_status(_admin: None = Depends(require_admin)) -> JSONResponse:
     site_db: dict[str, Any] = {
         "key": "site",
         "name": "site",
+        "displayName": "Conteúdo do site",
         "purpose": "Unidades e gerentes",
         "configured": bool(settings.bomfim_site_database_url.strip()),
         "connected": False,

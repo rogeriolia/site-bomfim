@@ -628,6 +628,27 @@
 
 .site-admin__empty { padding: 16px; margin: 0; }
 
+.site-admin__analytics-hint {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--color-text-muted, #4a5568);
+  background: #f0f4f8;
+  border-left: 3px solid var(--color-brand, #e8002d);
+  border-radius: 0 6px 6px 0;
+}
+
+.site-admin__th--attribution {
+  background: #fff8f0;
+}
+
+.site-admin__td--attribution {
+  font-size: 0.76rem;
+  max-width: 14rem;
+  word-break: break-word;
+}
+
 .site-admin__analytics-intro {
   margin: 0 0 14px;
   font-size: .88rem;

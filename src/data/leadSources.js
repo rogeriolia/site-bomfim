@@ -54,6 +54,13 @@ export function leadDetailEntries(details) {
     }))
 }
 
+/** Uma linha legível para grids (admin → Dados → Leads). */
+export function formatUtmSummary(utm) {
+  const entries = leadUtmEntries(utm)
+  if (!entries.length) return null
+  return entries.map(row => `${row.label}: ${row.value}`).join(' · ')
+}
+
 export function leadUtmEntries(utm) {
   if (!utm || typeof utm !== 'object') return []
   const order = Object.keys(UTM_LABELS)
