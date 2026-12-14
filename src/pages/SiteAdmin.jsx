@@ -6,6 +6,7 @@ import LeadInbox from '../components/admin/LeadInbox.jsx'
 import AdminAnalyticsTable from '../components/admin/AdminAnalyticsTable.jsx'
 import AdminFormCoverage from '../components/admin/AdminFormCoverage.jsx'
 import AdminCampaignAccess from '../components/admin/AdminCampaignAccess.jsx'
+import AdminPageVisits from '../components/admin/AdminPageVisits.jsx'
 import { analyticsSectionTable } from '../data/adminAnalyticsTables.js'
 import {
   adminLogin,
@@ -251,6 +252,8 @@ export default function SiteAdmin() {
       )}
 
       {section === 'form-coverage' && <AdminFormCoverage />}
+
+      {section === 'page-visits' && <AdminPageVisits />}
 
       {section === 'campaign-access' && <AdminCampaignAccess />}
 

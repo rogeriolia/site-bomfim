@@ -6,7 +6,9 @@ from backend.routes import (
     admin_campaign,
     admin_form_coverage,
     admin_leads,
+    admin_page_views,
     campaign_touch,
+    page_view,
     coverage,
     leads,
     telemetry,
@@ -25,6 +27,7 @@ def api_root() -> dict:
             "POST /api/leads.php",
             "POST /api/telemetry.php",
             "POST /api/campaign-touch.php",
+            "POST /api/page-view.php",
             "POST /api/coverage-check.php",
             "GET /api/unidades.php",
             "POST /api/admin/login.php",
@@ -38,6 +41,7 @@ def api_root() -> dict:
 
 app.include_router(leads.router)
 app.include_router(campaign_touch.router)
+app.include_router(page_view.router)
 app.include_router(telemetry.router)
 app.include_router(coverage.router)
 app.include_router(unidades.router)
@@ -46,3 +50,4 @@ app.include_router(admin_leads.router)
 app.include_router(admin_analytics.router)
 app.include_router(admin_form_coverage.router)
 app.include_router(admin_campaign.router)
+app.include_router(admin_page_views.router)

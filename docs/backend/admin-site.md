@@ -93,6 +93,14 @@ Menu **Formulários e tags**: manifesto em [`src/data/leadFormCoverage.js`](src/
 
 Teste rápido: abrir cada link “Abrir com tags” e enviar um lead de teste (`mod_test=true` nas LPs quando disponível). Validar na **Inbox** (filtro **Com tag**) ou em **Dados → Leads (tags e UTMs)**.
 
+## Visitas por página
+
+Cada navegação no site público envia `POST /api/page-view.php` (beacon em [`PageNavigation`](src/App.jsx) via [`recordPageView.js`](src/utils/recordPageView.js)), gravando `page_view` em `bomfim_events` **em todas as rotas** (exceto `/admin`), sem depender de envio de formulário nem de cookie de medição das LPs.
+
+Menu **Dados → Visitas por página**: `GET /api/admin/page-views.php` agrega visualizações e sessões únicas por `page_path` no período (`since` / `until`, padrão últimos 7 dias).
+
+**Leads (tags e UTMs)** continua sendo só conversões/formulários, não tráfego.
+
 ## Acessos com campanha
 
 `POST /api/campaign-touch.php` grava sessão em `bomfim_sessions` quando a URL traz UTMs (beacon no boot do site via [`leadAttribution.js`](src/utils/leadAttribution.js)).

@@ -32,10 +32,10 @@ export default function LandingTelemetry({ pathname }) {
     }
     const refreshConsent = () => {
       const allowed = analyticsAllowed()
-      if (allowed && !active) { active = true; id = sessionId(); send('page_view', { payload: { viewportWidth: innerWidth, viewportHeight: innerHeight, screenHeight: document.documentElement.scrollHeight } }) }
+      if (allowed && !active) { active = true; id = sessionId() }
       if (!allowed) { active = false; id = null }
     }
-    if (active) send('page_view', { payload: { viewportWidth: innerWidth, viewportHeight: innerHeight, screenHeight: document.documentElement.scrollHeight } })
+    /* page_view global em App.jsx → api/page-view.php */
     const heartbeat = window.setInterval(() => send('heartbeat'), 30000)
     const onScroll = () => {
       const max = Math.max(1, document.documentElement.scrollHeight - innerHeight)

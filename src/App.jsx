@@ -14,6 +14,7 @@ import DeliveryAlert from './components/DeliveryAlert.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
 import ConversionWhatsApp from './components/ConversionWhatsApp.jsx'
 import LandingTelemetry from './components/LandingTelemetry.jsx'
+import { recordPageView } from './utils/recordPageView.js'
 import CookieConsent from './components/CookieConsent.jsx'
 import ScrollMotion from './components/ScrollMotion.jsx'
 import Home from './pages/Home.jsx'
@@ -64,7 +65,7 @@ function PageNavigation({ location }) {
   const navigationType = useNavigationType()
   const scrollPositions = useRef(new Map())
   const previousPath = useRef(location.pathname)
-  const previousRoute = useRef(`${location.pathname}${location.hash}`)
+  const previousRoute = useRef('')
   useLayoutEffect(() => {
     applyPageMetadata(location.pathname)
     const route = `${location.pathname}${location.hash}`
@@ -75,6 +76,7 @@ function PageNavigation({ location }) {
         page_path: location.pathname + location.search + location.hash,
         page_title: document.title,
       })
+      recordPageView(location.pathname, location.search)
       const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null
       if (target) target.scrollIntoView({ behavior: previousPath.current === location.pathname && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' })
       else if (navigationType === 'POP' && scrollPositions.current.has(location.key)) window.scrollTo({ top: scrollPositions.current.get(location.key), behavior: 'instant' })

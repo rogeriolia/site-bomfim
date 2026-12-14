@@ -110,6 +110,18 @@ export async function fetchAdminFormCoverage() {
   return readJson(response)
 }
 
+export async function fetchAdminPageViews({ since, until } = {}) {
+  const params = new URLSearchParams()
+  if (since) params.set('since', since)
+  if (until) params.set('until', until)
+  const qs = params.toString()
+  const response = await fetch(adminApi(`page-views.php${qs ? `?${qs}` : ''}`), {
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  })
+  return readJson(response)
+}
+
 export async function fetchAdminCampaignAccess({ hasUtm = true, limit = 100, offset = 0 } = {}) {
   const params = new URLSearchParams({
     limit: String(limit),
