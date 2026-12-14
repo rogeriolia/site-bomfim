@@ -102,11 +102,33 @@ export async function fetchAdminStatus() {
   return readJson(response)
 }
 
+export async function fetchAdminFormCoverage() {
+  const response = await fetch(adminApi('form-coverage.php'), {
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  })
+  return readJson(response)
+}
+
+export async function fetchAdminCampaignAccess({ hasUtm = true, limit = 100, offset = 0 } = {}) {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+    hasUtm: hasUtm ? '1' : '0',
+  })
+  const response = await fetch(adminApi(`campaign-access.php?${params}`), {
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  })
+  return readJson(response)
+}
+
 export async function fetchAdminLeads({
   includeTest = false,
   status,
   kind,
   pagePath,
+  hasAttribution,
   q,
   since,
   until,
@@ -118,6 +140,8 @@ export async function fetchAdminLeads({
   if (status) params.set('status', status)
   if (kind) params.set('kind', kind)
   if (pagePath) params.set('pagePath', pagePath)
+  if (hasAttribution === true) params.set('hasAttribution', '1')
+  if (hasAttribution === false) params.set('hasAttribution', '0')
   if (q) params.set('q', q)
   if (since) params.set('since', since)
   if (until) params.set('until', until)

@@ -38,6 +38,10 @@ export function normalizeAdminLead(lead) {
     hasDemand: lead.hasDemand ?? lead.has_demand ?? null,
     indicatedUnitCode: lead.indicatedUnitCode ?? lead.indicated_unit_code ?? null,
     contractPotentialBrl: lead.contractPotentialBrl ?? lead.contract_potential_brl ?? null,
+    utmSummary: lead.utmSummary ?? lead.utm_summary ?? null,
+    utmSource: lead.utmSource ?? lead.utm_source ?? null,
+    utmCampaign: lead.utmCampaign ?? lead.utm_campaign ?? null,
+    hasAttribution: lead.hasAttribution ?? lead.has_attribution ?? false,
   }
 }
 

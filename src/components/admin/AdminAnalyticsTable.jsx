@@ -50,6 +50,7 @@ export default function AdminAnalyticsTable({ meta, loading }) {
     totalRows,
     limit,
     attributionHint,
+    attributedCount,
   } = meta
 
   const sourceLabel = databaseLabel || 'Dados'
@@ -64,7 +65,8 @@ export default function AdminAnalyticsTable({ meta, loading }) {
         {description ? ` — ${description}` : ''}
         {' '}
         <span className="site-admin__muted">
-          (exibindo {rows.length} de {totalRows} registros, limite {limit})
+          (exibindo {rows.length} de {totalRows} registros, limite {limit}
+          {attributedCount != null ? ` · ${attributedCount} com tag nesta página` : ''})
         </span>
       </p>
       {attributionHint && (

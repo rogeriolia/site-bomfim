@@ -1,5 +1,6 @@
 /** ids de seção do admin → tabelas de dados (leads e telemetria) */
 export const ANALYTICS_TABLE_SECTIONS = [
+  { id: 'campaign-access', table: null, label: 'Acessos com campanha' },
   { id: 'analytics-bomfim_leads', table: 'bomfim_leads', label: 'Leads (tags e UTMs)' },
   { id: 'analytics-bomfim_lead_status_history', table: 'bomfim_lead_status_history', label: 'Histórico do pipeline' },
   { id: 'analytics-bomfim_sessions', table: 'bomfim_sessions', label: 'Sessões' },

@@ -102,6 +102,12 @@ export default function LeadKanban({ leads, units = [], onLeadsChange, onRefresh
                     <span className="site-admin__kanban-card-name">{lead.name}</span>
                     <span className="site-admin__kanban-card-meta">
                       <span className="site-admin__kanban-card-source">{leadSourceLabel(lead.pagePath)}</span>
+                      {lead.hasAttribution && (
+                        <span className="site-admin__kanban-card-campaign">
+                          {' · '}
+                          {lead.utmCampaign || lead.utmSource || 'tag'}
+                        </span>
+                      )}
                       {lead.testMode ? ' · teste' : ''}
                     </span>
                     <span className="site-admin__kanban-card-foot">

@@ -4,6 +4,8 @@ import AdminShell from '../components/admin/AdminShell.jsx'
 import LeadKanban from '../components/admin/LeadKanban.jsx'
 import LeadInbox from '../components/admin/LeadInbox.jsx'
 import AdminAnalyticsTable from '../components/admin/AdminAnalyticsTable.jsx'
+import AdminFormCoverage from '../components/admin/AdminFormCoverage.jsx'
+import AdminCampaignAccess from '../components/admin/AdminCampaignAccess.jsx'
 import { analyticsSectionTable } from '../data/adminAnalyticsTables.js'
 import {
   adminLogin,
@@ -247,6 +249,10 @@ export default function SiteAdmin() {
       {section === 'leads-list' && (
         <LeadInbox units={units} onError={setError} onStatus={setStatus} />
       )}
+
+      {section === 'form-coverage' && <AdminFormCoverage />}
+
+      {section === 'campaign-access' && <AdminCampaignAccess />}
 
       {analyticsSectionTable(section) && (
         <AdminAnalyticsTable meta={analyticsMeta} loading={analyticsLoading} />

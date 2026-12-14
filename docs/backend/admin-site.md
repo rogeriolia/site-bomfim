@@ -81,8 +81,23 @@ Query params opcionais em `GET /api/admin/leads.php`:
 | `q` | Busca em empresa, nome, telefone, e-mail |
 | `since` / `until` | Data de inclusão (`YYYY-MM-DD`) |
 | `limit` / `offset` | Paginação (padrão 100, máx. 500) |
+| `hasAttribution` | `1` só leads com URL/referrer/UTM; `0` sem tag |
 
 Rótulos de origem no painel seguem [`src/data/leadSources.js`](src/data/leadSources.js).
+
+Listagem e kanban incluem `utmSummary`, `utmSource`, `utmCampaign` e `hasAttribution` para campanha visível sem abrir a ficha.
+
+## Formulários e tags (auditoria)
+
+Menu **Formulários e tags**: manifesto em [`src/data/leadFormCoverage.js`](src/data/leadFormCoverage.js) e `GET /api/admin/form-coverage.php` (paths permitidos na API).
+
+Teste rápido: abrir cada link “Abrir com tags” e enviar um lead de teste (`mod_test=true` nas LPs quando disponível). Validar na **Inbox** (filtro **Com tag**) ou em **Dados → Leads (tags e UTMs)**.
+
+## Acessos com campanha
+
+`POST /api/campaign-touch.php` grava sessão em `bomfim_sessions` quando a URL traz UTMs (beacon no boot do site via [`leadAttribution.js`](src/utils/leadAttribution.js)).
+
+Menu **Dados → Acessos com campanha**: `GET /api/admin/campaign-access.php` (filtro `hasUtm=1` por padrão).
 
 ## Migrations de leads
 
@@ -109,7 +124,9 @@ Migração de status legados (003): `contato_feito` → `tentativa_contato`; `re
 ## Mini-CRM no painel
 
 - **Pipeline**: kanban com quatro colunas; arraste o card para mudar o status. Cards mostram formulário de origem, idade do lead e potencial.
-- **Inbox**: lista filtrada (busca, status, tipo, formulário, período); clique na linha abre a mesma ficha do Pipeline.
+- **Inbox**: lista filtrada (busca, status, tipo, formulário, tags, período); coluna campanha/UTM; clique na linha abre a mesma ficha do Pipeline.
+- **Formulários e tags**: cobertura de quais rotas enviam lead com atribuição.
+- **Acessos com campanha**: sessões com UTM gravadas antes do envio do formulário.
 - **Ficha do lead**: blocos Origem (formulário + campanha UTM), Solicitação (rotas e campos do formulário), Qualificação, Linha do tempo.
 
 Alterações no painel limpam o cache de unidades no navegador; a listagem pública pode levar até 60 s por causa do `Cache-Control` da API pública.

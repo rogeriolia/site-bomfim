@@ -42,13 +42,61 @@ function paramsFromSearch(search) {
   return utm
 }
 
+export function analyticsSessionId() {
+  try {
+    let id = sessionStorage.getItem('bomfim:analytics-session')
+    if (!id) {
+      id = crypto.randomUUID()
+      sessionStorage.setItem('bomfim:analytics-session', id)
+    }
+    return id
+  } catch {
+    return crypto.randomUUID()
+  }
+}
+
+function normalizedPath(pathname) {
+  const p = pathname || '/'
+  if (p.startsWith('/site-bomfim')) {
+    return p.replace(/^\/site-bomfim/, '') || '/'
+  }
+  return p
+}
+
+let lastCampaignTouchKey = ''
+
+function sendCampaignTouchIfTagged(utm) {
+  if (typeof window === 'undefined' || !utm || Object.keys(utm).length === 0) return
+  const path = normalizedPath(window.location.pathname)
+  const key = `${path}|${JSON.stringify(utm)}`
+  if (key === lastCampaignTouchKey) return
+  lastCampaignTouchKey = key
+  const body = JSON.stringify({
+    sessionId: analyticsSessionId(),
+    path,
+    referrer: typeof document !== 'undefined' ? document.referrer || '' : '',
+    utm,
+  })
+  const url = `${import.meta.env.BASE_URL}api/campaign-touch.php`
+  try {
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }))
+      return
+    }
+  } catch { /* ignore */ }
+  fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true, credentials: 'same-origin' }).catch(() => {})
+}
+
 /** Call once on app load to keep first-touch campaign params for SPA navigations. */
 export function captureLeadAttributionFromLocation() {
   if (typeof window === 'undefined') return
   const fromUrl = paramsFromSearch(window.location.search)
-  if (Object.keys(fromUrl).length === 0) return
   const stored = readStored()
-  writeStored({ ...stored, ...fromUrl })
+  const merged = { ...stored, ...fromUrl }
+  if (Object.keys(fromUrl).length > 0) {
+    writeStored(merged)
+  }
+  sendCampaignTouchIfTagged(Object.keys(merged).length ? merged : fromUrl)
 }
 
 function mergeUtm(...sources) {
@@ -77,9 +125,11 @@ export function buildLeadAttribution(extraFromForm) {
       }
     }
   }
+  const utm = mergeUtm(stored, fromUrl, fromForm)
+  sendCampaignTouchIfTagged(utm)
   return {
     pageUrl: window.location.href,
     referrer: typeof document !== 'undefined' ? (document.referrer || '').slice(0, 500) : '',
-    utm: mergeUtm(stored, fromUrl, fromForm),
+    utm,
   }
 }

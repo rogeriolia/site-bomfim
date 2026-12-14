@@ -6,7 +6,8 @@ import { Button, Field } from '../components/UI.jsx'
 import routes from '../data/routes.json'
 import { useEffect, useState } from 'react'
 import { forgetContactMemory, readContactMemory, rememberContactField } from '../utils/contactMemory.js'
-import { buildLeadAttribution } from '../utils/leadAttribution.js'
+import { analyticsSessionId, buildLeadAttribution } from '../utils/leadAttribution.js'
+import { submitSiteLead } from '../utils/submitSiteLead.js'
 
 function formatPhone(value) {
   const digits = value.replace(/\D/g, '').slice(0, 11)
@@ -91,12 +92,10 @@ export default function ConversionPage({ kind = 'contact', campaign, preview = f
       kind: kindType,
       testMode: isTestMode,
       requestId: crypto.randomUUID(),
-      sessionId: sessionStorage.getItem('bomfim:analytics-session') || '',
+      sessionId: analyticsSessionId(),
     }
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}api/leads.php`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      const result = await response.json()
-      if (!response.ok || !result.success) throw new Error(result.message || 'Não foi possível enviar. Tente novamente.')
+      await submitSiteLead(payload)
       form.reset()
       setPhone('')
       forgetContactMemory()

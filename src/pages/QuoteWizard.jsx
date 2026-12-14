@@ -5,7 +5,8 @@ import ConversionLayout from '../components/ConversionLayout.jsx'
 import RouteRegionPicker from '../components/RouteRegionPicker.jsx'
 import { Button, Field } from '../components/UI.jsx'
 import { forgetContactMemory, readContactMemory, rememberContactField } from '../utils/contactMemory.js'
-import { buildLeadAttribution } from '../utils/leadAttribution.js'
+import { analyticsSessionId, buildLeadAttribution } from '../utils/leadAttribution.js'
+import { submitSiteLead } from '../utils/submitSiteLead.js'
 
 export default function QuoteWizard() {
   const [searchParams] = useSearchParams()
@@ -58,12 +59,10 @@ export default function QuoteWizard() {
       message: 'Pedido de cotação inicial. Detalhes de carga, medidas, pagador e endereços completos serão definidos com atendimento.',
       testMode,
       requestId: crypto.randomUUID(),
-      sessionId: sessionStorage.getItem('bomfim:analytics-session') || '',
+      sessionId: analyticsSessionId(),
     }
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}api/leads.php`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      const result = await response.json()
-      if (!response.ok || !result.success) throw new Error(result.message || 'Não foi possível enviar. Tente novamente.')
+      await submitSiteLead(payload)
       event.currentTarget.reset()
       setPhone(testMode ? '(81) 99999-9999' : '')
       setOrigin({})

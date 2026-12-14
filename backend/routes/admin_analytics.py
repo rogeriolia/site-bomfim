@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import logging
 import uuid
 from datetime import date, datetime
@@ -11,6 +10,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
 from backend.admin_auth import require_admin
+from backend.attribution import lead_has_attribution, utm_field, utm_summary
 from backend.config import get_settings
 from backend.db import db_connection
 from backend.db_backend import count_expr
@@ -72,6 +72,8 @@ LEADS_PREFERRED_COLUMNS = [
     "page_url",
     "referrer",
     "utm_resumo",
+    "utm_source",
+    "utm_campaign",
     "utm",
     "pipeline_status",
     "test_mode",
@@ -106,32 +108,6 @@ def _cell(value: Any) -> Any:
     return value
 
 
-def _parse_utm(value: Any) -> dict[str, Any]:
-    if value is None:
-        return {}
-    if isinstance(value, dict):
-        return value
-    if isinstance(value, str) and value.strip():
-        try:
-            parsed = json.loads(value)
-            return parsed if isinstance(parsed, dict) else {}
-        except json.JSONDecodeError:
-            return {}
-    return {}
-
-
-def _utm_summary(utm: Any) -> str | None:
-    data = _parse_utm(utm)
-    if not data:
-        return None
-    parts: list[str] = []
-    for key, val in data.items():
-        if val is None or str(val).strip() == "":
-            continue
-        parts.append(f"{key}={val}")
-    return " · ".join(parts) if parts else None
-
-
 def _reorder_columns(columns: list[str], preferred: list[str]) -> list[str]:
     seen: set[str] = set()
     ordered: list[str] = []
@@ -149,7 +125,10 @@ def _reorder_columns(columns: list[str], preferred: list[str]) -> list[str]:
 def _serialize_row(row: dict[str, Any], *, table: str) -> dict[str, Any]:
     out = {key: _cell(val) for key, val in row.items()}
     if table == "bomfim_leads":
-        out["utm_resumo"] = _utm_summary(out.get("utm"))
+        utm = out.get("utm")
+        out["utm_resumo"] = utm_summary(utm)
+        out["utm_source"] = utm_field(utm, "utm_source")
+        out["utm_campaign"] = utm_field(utm, "utm_campaign")
     return out
 
 
@@ -222,5 +201,9 @@ def analytics_catalog_or_rows(
     }
     if meta.get("attributionHint"):
         payload["attributionHint"] = meta["attributionHint"]
+    if table == "bomfim_leads" and serialized:
+        payload["attributedCount"] = sum(
+            1 for row in serialized if lead_has_attribution(row)
+        )
 
     return _json(200, payload)

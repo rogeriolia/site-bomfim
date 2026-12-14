@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
 from backend.admin_auth import require_admin
+from backend.attribution import attribution_payload_from_row
 from backend.db import analytics_dialect, db_connection
 
 logger = logging.getLogger(__name__)
@@ -122,6 +123,16 @@ def _parse_list_params(
     except (TypeError, ValueError):
         offset = 0
 
+    has_attribution = qp.get("hasAttribution")
+    if has_attribution in ("", None):
+        has_attribution_filter = None
+    elif has_attribution in ("1", "true", "yes"):
+        has_attribution_filter = True
+    elif has_attribution in ("0", "false", "no"):
+        has_attribution_filter = False
+    else:
+        return None, "Filtro de atribuição inválido."
+
     return {
         "include_test": include_test,
         "status": status,
@@ -132,7 +143,18 @@ def _parse_list_params(
         "until": until,
         "limit": limit,
         "offset": offset,
+        "has_attribution": has_attribution_filter,
     }, None
+
+
+def _attribution_sql(mysql: bool, want: bool) -> str:
+    utm_nonempty = "JSON_LENGTH(l.utm) > 0" if mysql else "(l.utm::text <> '{}' AND l.utm IS NOT NULL)"
+    has = (
+        f"((l.page_url IS NOT NULL AND TRIM(l.page_url) <> '') "
+        f"OR (l.referrer IS NOT NULL AND TRIM(l.referrer) <> '') "
+        f"OR ({utm_nonempty}))"
+    )
+    return has if want else f"NOT {has}"
 
 
 def _build_list_filters(params: dict[str, Any]) -> tuple[str, list[Any], str, list[Any]]:
@@ -161,6 +183,8 @@ def _build_list_filters(params: dict[str, Any]) -> tuple[str, list[Any], str, li
         else:
             clauses.append("l.created_at::date <= %s")
         args.append(params["until"])
+    if params.get("has_attribution") is not None:
+        clauses.append(_attribution_sql(mysql, params["has_attribution"]))
     if params["q"]:
         pattern = f"%{params['q']}%"
         if mysql:
@@ -185,6 +209,9 @@ def _build_list_filters(params: dict[str, Any]) -> tuple[str, list[Any], str, li
         l.email,
         l.kind,
         l.page_path,
+        l.utm,
+        l.page_url,
+        l.referrer,
         l.origin,
         l.destination,
         l.pipeline_status,
@@ -247,6 +274,7 @@ def _lead_summary(row: dict[str, Any]) -> dict[str, Any]:
         "statusChangedAt": _iso(row.get("status_changed_at")),
         "testMode": bool(row["test_mode"]),
         **_qualification_payload(row),
+        **attribution_payload_from_row(row),
     }
 
 

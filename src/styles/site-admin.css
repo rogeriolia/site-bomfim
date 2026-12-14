@@ -628,6 +628,30 @@
 
 .site-admin__empty { padding: 16px; margin: 0; }
 
+.site-admin__tag--ok {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.site-admin__tag--warn {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.site-admin__coverage-note {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+}
+
+.site-admin__coverage-foot {
+  margin-top: 12px;
+  font-size: 0.82rem;
+}
+
+.site-admin__campaign-filters {
+  margin-bottom: 12px;
+}
+
 .site-admin__analytics-hint {
   margin: 0 0 1rem;
   padding: 0.65rem 0.85rem;

@@ -29,6 +29,7 @@ const emptyFilters = {
   since: '',
   until: '',
   includeTest: false,
+  hasAttribution: '',
 }
 
 export default function LeadInbox({ units = [], onError, onStatus }) {
@@ -50,6 +51,12 @@ export default function LeadInbox({ units = [], onError, onStatus }) {
         since: activeFilters.since || undefined,
         until: activeFilters.until || undefined,
         includeTest: activeFilters.includeTest,
+        hasAttribution:
+          activeFilters.hasAttribution === '1'
+            ? true
+            : activeFilters.hasAttribution === '0'
+              ? false
+              : undefined,
         limit: PAGE_SIZE,
         offset,
       })
@@ -140,6 +147,18 @@ export default function LeadInbox({ units = [], onError, onStatus }) {
             </select>
           </label>
           <label className="site-admin__inbox-filter">
+            <span className="site-admin__qual-label">Tags</span>
+            <select
+              className="site-admin__qual-select"
+              value={filters.hasAttribution}
+              onChange={e => updateFilter('hasAttribution', e.target.value)}
+            >
+              <option value="">Todas</option>
+              <option value="1">Com tag / UTM</option>
+              <option value="0">Sem tag</option>
+            </select>
+          </label>
+          <label className="site-admin__inbox-filter">
             <span className="site-admin__qual-label">Desde</span>
             <input
               type="date"
@@ -180,6 +199,7 @@ export default function LeadInbox({ units = [], onError, onStatus }) {
                 <th>Empresa</th>
                 <th>Contato</th>
                 <th>Origem</th>
+                <th>Campanha / tags</th>
                 <th>Status</th>
                 <th>Potencial</th>
                 <th>Inclusão</th>
@@ -210,6 +230,13 @@ export default function LeadInbox({ units = [], onError, onStatus }) {
                     <span className="site-admin__inbox-source">{leadSourceLabel(row.pagePath)}</span>
                     <br />
                     <span className="site-admin__muted">{KIND_LABEL[row.kind] || row.kind}</span>
+                  </td>
+                  <td className="site-admin__td--attribution">
+                    {row.hasAttribution ? (
+                      row.utmCampaign || row.utmSummary || row.utmSource || 'Com tag'
+                    ) : (
+                      <span className="site-admin__muted">Sem tag</span>
+                    )}
                   </td>
                   <td>{PIPELINE_LABEL[row.pipelineStatus] || row.pipelineStatus}</td>
                   <td>{formatContractPotentialBrl(row.contractPotentialBrl)}</td>

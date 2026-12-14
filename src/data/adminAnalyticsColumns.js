@@ -12,6 +12,8 @@ export const ANALYTICS_COLUMN_LABELS = {
   referrer: 'Referrer',
   utm: 'UTMs (completo)',
   utm_resumo: 'Tags / campanha',
+  utm_source: 'Origem (utm_source)',
+  utm_campaign: 'Campanha (utm_campaign)',
   pipeline_status: 'Etapa',
   test_mode: 'Teste',
   session_id: 'Sessão',
@@ -35,6 +37,8 @@ export const ANALYTICS_ATTRIBUTION_COLUMNS = new Set([
   'utm',
   'utm_resumo',
   'page_path',
+  'utm_source',
+  'utm_campaign',
 ])
 
 export function analyticsColumnLabel(column) {

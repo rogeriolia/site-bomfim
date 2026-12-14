@@ -14,6 +14,7 @@ export const NAV_GROUPS = [
 const SITE_SECTIONS = [
   { id: 'leads-kanban', label: 'Pipeline', group: 'site' },
   { id: 'leads-list', label: 'Inbox', group: 'site' },
+  { id: 'form-coverage', label: 'Formulários e tags', group: 'site' },
   { id: 'units', label: 'Unidades', group: 'site' },
   { id: 'managers', label: 'Gerentes', group: 'site' },
 ]
