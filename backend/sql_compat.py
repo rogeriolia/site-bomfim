@@ -44,20 +44,22 @@ def insert_lead_sql(mysql: bool) -> str:
         return """
             INSERT INTO bomfim_leads(
                 request_id, session_id, page_path, kind, name, company, phone, email,
-                origin, origin_cep, destination, destination_cep, test_mode, details, utm
+                origin, origin_cep, destination, destination_cep, test_mode, details, utm,
+                page_url, referrer
             ) VALUES (
                 %s, %s, %s, %s, %s, %s, %s, %s,
-                %s, %s, %s, %s, %s, %s, %s
+                %s, %s, %s, %s, %s, %s, %s, %s, %s
             )
             ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)
         """
     return """
         INSERT INTO bomfim_leads(
             request_id, session_id, page_path, kind, name, company, phone, email,
-            origin, origin_cep, destination, destination_cep, test_mode, details, utm
+            origin, origin_cep, destination, destination_cep, test_mode, details, utm,
+            page_url, referrer
         ) VALUES (
             %s, %s, %s, %s, %s, %s, %s, %s,
-            %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb
+            %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, %s, %s
         )
         ON CONFLICT(request_id) DO UPDATE SET request_id = EXCLUDED.request_id
         RETURNING id, notification_status, client_receipt_status

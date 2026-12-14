@@ -46,6 +46,7 @@ try {
   Copy-Item scripts\server\verify-live-deploy.sh (Join-Path $staging "scripts\server\")
   Copy-Item scripts\server\diagnose-public-path.sh (Join-Path $staging "scripts\server\")
   Copy-Item scripts\server\apply-mysql-003.py (Join-Path $staging "scripts\server\")
+  Copy-Item scripts\server\apply-mysql-004.py (Join-Path $staging "scripts\server\")
   Copy-Item run.py, requirements.txt (Join-Path $staging ".")
   New-Item -ItemType Directory -Path (Join-Path $staging "deploy\kinghost") -Force | Out-Null
   Copy-Item deploy\kinghost\site-bomfim.htaccess (Join-Path $staging ".htaccess")
@@ -92,6 +93,7 @@ bash scripts/server/verify-live-deploy.sh && \
 if sudo -n true 2>/dev/null && [[ -d /opt/site-bomfim/dist ]]; then sudo -n rsync -a --delete dist/ /opt/site-bomfim/dist/ && echo ok: /opt/site-bomfim/dist; else echo 'aviso: /opt/site-bomfim/dist nao atualizado (sem sudo) — trafego nginx deve usar htdocs ou :8090'; fi$remoteExtras && \
 (systemctl --user stop bomfim-site-api 2>/dev/null || true) && \
 (timeout 45 .venv/bin/python scripts/server/apply-mysql-003.py || true) && \
+(timeout 45 .venv/bin/python scripts/server/apply-mysql-004.py || true) && \
 (systemctl --user start bomfim-site-api 2>/dev/null || true)
 "@
   if ($LASTEXITCODE -ne 0) { throw "Falha na extracao/config no servidor." }

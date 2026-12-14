@@ -91,12 +91,18 @@ No PostgreSQL de **`BOMFIM_DATABASE_URL`**:
 ```bash
 psql "$BOMFIM_DATABASE_URL" -f api/migrations/002_lead_pipeline.sql
 psql "$BOMFIM_DATABASE_URL" -f api/migrations/003_lead_qualification.sql
+psql "$BOMFIM_DATABASE_URL" -f api/migrations/004_lead_attribution.sql
 ```
 
 - **002**: `pipeline_status` e `bomfim_lead_status_history`.
 - **003**: novos status de funil (com migração dos valores antigos), colunas `has_demand`, `indicated_unit_code`, `contract_potential_brl`.
+- **004**: `page_url` e `referrer` em `bomfim_leads` (URL completa e referrer no envio; parâmetros de campanha continuam no JSON `utm`).
 
-O script `scripts/server/ensure-analytics-migrations.sh` aplica 002 e 003 automaticamente no deploy quando `BOMFIM_DATABASE_URL` está definido.
+No MySQL (KingHost), o deploy roda `scripts/server/apply-mysql-004.py` após o 003.
+
+Na ficha do lead (**Origem**), o admin exibe caminho, URL completa, referrer e UTMs/click IDs gravados no envio.
+
+O script `scripts/server/ensure-analytics-migrations.sh` aplica 002, 003 e 004 automaticamente no deploy quando `BOMFIM_DATABASE_URL` está definido.
 
 Migração de status legados (003): `contato_feito` → `tentativa_contato`; `reuniao_marcada` e `cliente` → `enviado_comercial`.
 

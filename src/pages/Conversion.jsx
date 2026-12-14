@@ -6,6 +6,7 @@ import { Button, Field } from '../components/UI.jsx'
 import routes from '../data/routes.json'
 import { useEffect, useState } from 'react'
 import { forgetContactMemory, readContactMemory, rememberContactField } from '../utils/contactMemory.js'
+import { buildLeadAttribution } from '../utils/leadAttribution.js'
 
 function formatPhone(value) {
   const digits = value.replace(/\D/g, '').slice(0, 11)
@@ -83,13 +84,15 @@ export default function ConversionPage({ kind = 'contact', campaign, preview = f
     if (!form.reportValidity()) return
     if (preview) { window.alert('Prévia interativa: o formulário está preenchido corretamente. Nenhum dado foi enviado.'); return }
     setSubmitting(true); setSubmitError('')
-    const payload = Object.fromEntries(new FormData(form).entries())
-    payload.kind = kindType
-    payload.testMode = isTestMode
-    payload.requestId = crypto.randomUUID()
-    payload.sessionId = sessionStorage.getItem('bomfim:analytics-session') || ''
-    payload.pageUrl = window.location.href
-    payload.utm = Object.fromEntries(new URLSearchParams(window.location.search))
+    const formEntries = Object.fromEntries(new FormData(form).entries())
+    const payload = {
+      ...formEntries,
+      ...buildLeadAttribution(formEntries),
+      kind: kindType,
+      testMode: isTestMode,
+      requestId: crypto.randomUUID(),
+      sessionId: sessionStorage.getItem('bomfim:analytics-session') || '',
+    }
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}api/leads.php`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       const result = await response.json()

@@ -30,6 +30,12 @@ const UTM_LABELS = {
   utm_content: 'Conteúdo',
   gclid: 'Google (gclid)',
   li_fat_id: 'LinkedIn',
+  fbclid: 'Meta (fbclid)',
+  msclkid: 'Microsoft (msclkid)',
+  ttclid: 'TikTok (ttclid)',
+  gbraid: 'Google (gbraid)',
+  wbraid: 'Google (wbraid)',
+  dclid: 'Google Display (dclid)',
 }
 
 export function leadSourceLabel(pagePath) {

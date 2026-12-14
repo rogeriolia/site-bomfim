@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 ENV_FILE="$ROOT/.env"
 MIG002="$ROOT/api/migrations/002_lead_pipeline.sql"
 MIG003="$ROOT/api/migrations/003_lead_qualification.sql"
+MIG004="$ROOT/api/migrations/004_lead_attribution.sql"
 if [[ ! -f "$ENV_FILE" ]]; then
   exit 0
 fi
@@ -43,4 +44,12 @@ if [[ "$legacy" == "1" ]] && [[ -f "$MIG003" ]]; then
   echo "ok: migration 003_lead_qualification reaplicada (status legado)"
 else
   echo "ok: lead qualification já presente"
+fi
+
+col_attr="$(psql "$url" -tAc "SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='bomfim_leads' AND column_name='page_url'" 2>/dev/null || true)"
+if [[ "$col_attr" != "1" ]] && [[ -f "$MIG004" ]]; then
+  psql "$url" -v ON_ERROR_STOP=1 -f "$MIG004"
+  echo "ok: migration 004_lead_attribution aplicada"
+else
+  echo "ok: lead attribution (page_url) já presente"
 fi

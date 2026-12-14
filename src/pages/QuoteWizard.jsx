@@ -5,6 +5,7 @@ import ConversionLayout from '../components/ConversionLayout.jsx'
 import RouteRegionPicker from '../components/RouteRegionPicker.jsx'
 import { Button, Field } from '../components/UI.jsx'
 import { forgetContactMemory, readContactMemory, rememberContactField } from '../utils/contactMemory.js'
+import { buildLeadAttribution } from '../utils/leadAttribution.js'
 
 export default function QuoteWizard() {
   const [searchParams] = useSearchParams()
@@ -41,13 +42,23 @@ export default function QuoteWizard() {
     if (!event.currentTarget.reportValidity()) return
     setSubmitting(true); setSubmitError('')
     const form = new FormData(event.currentTarget)
+    const formEntries = Object.fromEntries(form.entries())
     const payload = {
-      kind: 'cotacao', name: form.get('name'), company: form.get('company'), phone,
-      email: form.get('email') || '', origin: origin.city ? `${prettyCity(origin.city)} · ${origin.uf}` : '', destination: destination.city ? `${prettyCity(destination.city)} · ${destination.uf}` : '',
-      originCep: origin.cep || '', destinationCep: destination.cep || '',
+      ...formEntries,
+      ...buildLeadAttribution(formEntries),
+      kind: 'cotacao',
+      name: form.get('name'),
+      company: form.get('company'),
+      phone,
+      email: form.get('email') || '',
+      origin: origin.city ? `${prettyCity(origin.city)} · ${origin.uf}` : '',
+      destination: destination.city ? `${prettyCity(destination.city)} · ${destination.uf}` : '',
+      originCep: origin.cep || '',
+      destinationCep: destination.cep || '',
       message: 'Pedido de cotação inicial. Detalhes de carga, medidas, pagador e endereços completos serão definidos com atendimento.',
-      testMode, requestId: crypto.randomUUID(), sessionId: sessionStorage.getItem('bomfim:analytics-session') || '',
-      pageUrl: window.location.href, utm: Object.fromEntries(searchParams.entries()),
+      testMode,
+      requestId: crypto.randomUUID(),
+      sessionId: sessionStorage.getItem('bomfim:analytics-session') || '',
     }
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}api/leads.php`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })

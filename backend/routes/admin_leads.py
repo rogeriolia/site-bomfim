@@ -44,6 +44,8 @@ LEAD_DETAIL_SQL = f"""
         l.test_mode,
         l.details,
         l.utm,
+        l.page_url,
+        l.referrer,
         l.pipeline_status,
 {QUAL_LIST_COLUMNS}
         l.created_at
@@ -257,6 +259,8 @@ def _lead_detail(row: dict[str, Any], history: list[dict[str, Any]]) -> dict[str
             "destinationCep": row.get("destination_cep"),
             "details": row.get("details") or {},
             "utm": row.get("utm") or {},
+            "pageUrl": row.get("page_url"),
+            "referrer": row.get("referrer"),
             "statusHistory": [
                 {
                     "id": h["id"],

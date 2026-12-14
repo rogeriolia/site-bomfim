@@ -28,6 +28,40 @@ UTM_KEYS = frozenset(
         "utm_term",
         "gclid",
         "li_fat_id",
+        "fbclid",
+        "msclkid",
+        "ttclid",
+        "gbraid",
+        "wbraid",
+        "dclid",
+    }
+)
+
+KNOWN_ATTRIBUTION_KEYS = UTM_KEYS
+
+LEAD_PAYLOAD_KEYS = frozenset(
+    {
+        "kind",
+        "name",
+        "company",
+        "phone",
+        "email",
+        "origin",
+        "originCep",
+        "destination",
+        "destinationCep",
+        "segment",
+        "frequency",
+        "volume",
+        "message",
+        "need",
+        "testMode",
+        "requestId",
+        "sessionId",
+        "pageUrl",
+        "page_url",
+        "utm",
+        "referrer",
     }
 )
 
@@ -71,16 +105,37 @@ def normalize_landing_path(path: Any) -> str | None:
     return parsed if parsed in LANDING_PATHS else None
 
 
-def filter_utm(raw: Any) -> dict[str, str]:
-    if not isinstance(raw, dict):
-        return {}
+def _attribution_pair(key: str, value: Any) -> str | None:
+    if not isinstance(key, str):
+        return None
+    if key not in KNOWN_ATTRIBUTION_KEYS and not key.startswith("utm_"):
+        return None
+    if not isinstance(value, (str, int, float, bool)):
+        return None
+    text = clean_value(value, 300)
+    return text or None
+
+
+def merge_lead_attribution(input_data: dict[str, Any]) -> dict[str, str]:
+    """Merge utm object and top-level hidden/marketing fields; no PII."""
     out: dict[str, str] = {}
-    for key in UTM_KEYS:
-        if key in raw and isinstance(raw[key], (str, int, float, bool)):
-            text = clean_value(raw[key], 300)
+    utm_raw = input_data.get("utm")
+    if isinstance(utm_raw, dict):
+        for key, value in utm_raw.items():
+            text = _attribution_pair(key, value)
             if text:
                 out[key] = text
+    for key, value in input_data.items():
+        if key in LEAD_PAYLOAD_KEYS:
+            continue
+        text = _attribution_pair(key, value)
+        if text:
+            out[key] = text
     return out
+
+
+def filter_utm(raw: Any) -> dict[str, str]:
+    return merge_lead_attribution({"utm": raw}) if isinstance(raw, dict) else {}
 
 
 def digits_only(value: str) -> str:

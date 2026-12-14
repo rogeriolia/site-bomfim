@@ -16,7 +16,13 @@ from backend.db import analytics_dialect, db_connection, json_param
 from backend.sql_compat import insert_conversion_event_sql, insert_lead_sql, upsert_session_sql
 from backend.origin_auth import request_origin_allowed
 from backend.email import send_bomfim_email
-from backend.validators import clean_value, esc, filter_utm, valid_uuid_v4, digits_only
+from backend.validators import (
+    clean_value,
+    esc,
+    merge_lead_attribution,
+    valid_uuid_v4,
+    digits_only,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -197,7 +203,8 @@ async def post_lead(request: Request) -> JSONResponse:
 
     test_mode = bool(input_data.get("testMode"))
     page_url = clean_value(input_data.get("pageUrl"), 1000)
-    utm = filter_utm(input_data.get("utm"))
+    referrer = clean_value(input_data.get("referrer"), 500)
+    utm = merge_lead_attribution(input_data)
     session_id = valid_uuid_v4(input_data.get("sessionId"))
     request_id = valid_uuid_v4(input_data.get("requestId")) or str(uuid.uuid4())
 
@@ -263,6 +270,8 @@ async def post_lead(request: Request) -> JSONResponse:
                         test_mode,
                         json_param(details),
                         json_param(utm),
+                        page_url or None,
+                        referrer or None,
                     ),
                 )
                 if mysql:

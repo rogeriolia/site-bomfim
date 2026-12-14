@@ -71,6 +71,8 @@ CREATE TABLE IF NOT EXISTS bomfim_leads (
     test_mode BOOLEAN NOT NULL DEFAULT FALSE,
     details JSONB NOT NULL DEFAULT '{}'::jsonb,
     utm JSONB NOT NULL DEFAULT '{}'::jsonb,
+    page_url TEXT,
+    referrer TEXT,
     notification_status TEXT NOT NULL DEFAULT 'pending' CHECK (notification_status IN ('pending','sent','failed')),
     client_receipt_status TEXT NOT NULL DEFAULT 'skipped' CHECK (client_receipt_status IN ('pending','sent','failed','skipped')),
     pipeline_status TEXT NOT NULL DEFAULT 'novo' CHECK (pipeline_status IN ('novo','tentativa_contato','enviado_comercial','nao_qualificado')),

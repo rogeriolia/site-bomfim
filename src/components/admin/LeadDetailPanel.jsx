@@ -102,7 +102,17 @@ export default function LeadDetailPanel({ lead, loading, patching = false, units
             <dl className="site-admin__detail-list">
               <DetailRow label="Formulário">{leadSourceLabel(lead.pagePath)}</DetailRow>
               <DetailRow label="Tipo solicitado">{KIND_LABEL[lead.kind] || lead.kind}</DetailRow>
-              <DetailRow label="URL registrada"><code className="site-admin__code-inline">{lead.pagePath}</code></DetailRow>
+              <DetailRow label="Caminho no site"><code className="site-admin__code-inline">{lead.pagePath}</code></DetailRow>
+              <DetailRow label="URL completa">
+                {lead.pageUrl ? (
+                  <a href={lead.pageUrl} target="_blank" rel="noreferrer" className="site-admin__code-inline">
+                    {lead.pageUrl}
+                  </a>
+                ) : (
+                  '—'
+                )}
+              </DetailRow>
+              <DetailRow label="Referrer">{lead.referrer || '—'}</DetailRow>
               <DetailRow label="Inclusão">{formatAdminDate(lead.dataInclusao)}</DetailRow>
               {lead.testMode && <DetailRow label="Ambiente">Teste</DetailRow>}
             </dl>

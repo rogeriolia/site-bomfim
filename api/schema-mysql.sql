@@ -78,6 +78,8 @@ CREATE TABLE IF NOT EXISTS bomfim_leads (
     test_mode TINYINT(1) NOT NULL DEFAULT 0,
     details JSON NOT NULL DEFAULT (JSON_OBJECT()),
     utm JSON NOT NULL DEFAULT (JSON_OBJECT()),
+    page_url TEXT NULL,
+    referrer TEXT NULL,
     notification_status VARCHAR(16) NOT NULL DEFAULT 'pending',
     client_receipt_status VARCHAR(16) NOT NULL DEFAULT 'skipped',
     pipeline_status VARCHAR(32) NOT NULL DEFAULT 'novo',
