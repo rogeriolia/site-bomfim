@@ -25,6 +25,19 @@ import '../styles/site-admin.css'
 const emptyManager = { id: null, name: '', email: '', phone: '', title: 'Gerência da unidade', active: true }
 
 export default function SiteAdmin() {
+  useEffect(() => {
+    try {
+      const h = window.location.hostname
+      if (h === 'www.4lia.com.br' || h === '4lia.com.br') {
+        window.location.replace(
+          `https://bomfim-v2.4lia.com.br${window.location.pathname}${window.location.search}${window.location.hash}`,
+        )
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [])
+
   const [enabled, setEnabled] = useState(true)
   const [authed, setAuthed] = useState(false)
   const [booting, setBooting] = useState(true)

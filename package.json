@@ -15,7 +15,8 @@
     "deploy:site": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/deploy-kinghost.ps1 -Production",
     "deploy:kinghost": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/deploy-kinghost.ps1",
     "deploy:kinghost:prod": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/deploy-kinghost.ps1 -Production",
-    "deploy:www-4lia": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/deploy-www-4lia.ps1"
+    "deploy:www-4lia": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local/deploy-www-4lia.ps1",
+    "deploy:www-redirect": "python scripts/local/publish-www-redirect-kinghost-sftp.py"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

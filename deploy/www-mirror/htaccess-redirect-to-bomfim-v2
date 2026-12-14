@@ -1,0 +1,8 @@
+# Paliativo: envia todo o tráfego de /site-bomfim/ para o deploy atual (bomfim-v2).
+# Publique como .htaccess na pasta do espelho www (npm run deploy:www-redirect).
+Options -MultiViews
+DirectoryIndex index.html
+RewriteEngine On
+RewriteBase /site-bomfim/
+RewriteCond %{REQUEST_URI} !^/site-bomfim/index\.html$ [NC]
+RewriteRule ^(.*)$ https://bomfim-v2.4lia.com.br/site-bomfim/$1 [R=302,L,QSA,NE]

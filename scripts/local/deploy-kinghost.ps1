@@ -47,6 +47,7 @@ try {
   Copy-Item scripts\server\diagnose-public-path.sh (Join-Path $staging "scripts\server\")
   Copy-Item scripts\server\apply-mysql-003.py (Join-Path $staging "scripts\server\")
   Copy-Item scripts\server\apply-mysql-004.py (Join-Path $staging "scripts\server\")
+  Copy-Item scripts\server\verify-lead-attribution-remote.py (Join-Path $staging "scripts\server\") -ErrorAction SilentlyContinue
   Copy-Item run.py, requirements.txt (Join-Path $staging ".")
   New-Item -ItemType Directory -Path (Join-Path $staging "deploy\kinghost") -Force | Out-Null
   Copy-Item deploy\kinghost\site-bomfim.htaccess (Join-Path $staging ".htaccess")
@@ -94,6 +95,7 @@ if sudo -n true 2>/dev/null && [[ -d /opt/site-bomfim/dist ]]; then sudo -n rsyn
 (systemctl --user stop bomfim-site-api 2>/dev/null || true) && \
 (timeout 45 .venv/bin/python scripts/server/apply-mysql-003.py || true) && \
 (timeout 45 .venv/bin/python scripts/server/apply-mysql-004.py || true) && \
+(timeout 30 .venv/bin/python scripts/server/verify-lead-attribution-remote.py 2>/dev/null || true) && \
 (systemctl --user start bomfim-site-api 2>/dev/null || true)
 "@
   if ($LASTEXITCODE -ne 0) { throw "Falha na extracao/config no servidor." }
@@ -132,10 +134,21 @@ if sudo -n true 2>/dev/null && [[ -d /opt/site-bomfim/dist ]]; then sudo -n rsyn
       }
     }
     if (-not $wwwOk) {
+      $wwwRedirect = Join-Path $root "scripts\local\publish-www-redirect-kinghost-sftp.py"
+      if ($wwwFtpHost -and (Test-Path $wwwRedirect)) {
+        Write-Host "Tentando redirect-only no espelho www (index + .htaccess)..."
+        python $wwwRedirect
+        if ($LASTEXITCODE -eq 0) {
+          & $verifyWww
+          if ($LASTEXITCODE -eq 0) { $wwwOk = $true }
+        }
+      }
+    }
+    if (-not $wwwOk) {
       Write-Host ""
-      Write-Host "AVISO: bomfim-v2 OK, mas www.4lia.com.br ainda serve build antigo." -ForegroundColor Yellow
-      Write-Host "  Homologacao correta: https://bomfim-v2.4lia.com.br/site-bomfim/" -ForegroundColor Yellow
-      Write-Host "  Para corrigir o www: BOMFIM_CF_API_TOKEN e rode deploy de novo, ou BOMFIM_WWW_FTP_* (painel KingHost da 4lia)." -ForegroundColor Yellow
+      Write-Host "AVISO: bomfim-v2 OK, mas www.4lia.com.br ainda serve build antigo (admin CRM desatualizado no www)." -ForegroundColor Yellow
+      Write-Host "  Admin atualizado: https://bomfim-v2.4lia.com.br/site-bomfim/admin/site" -ForegroundColor Yellow
+      Write-Host "  Para corrigir o www: BOMFIM_CF_API_TOKEN e rode deploy de novo, ou BOMFIM_WWW_FTP_* + npm run deploy:www-redirect" -ForegroundColor Yellow
       Write-Host "  Guia: docs/backend/www-4lia-espelho.md" -ForegroundColor Yellow
       if ($RequireWwwMirror) {
         throw "Deploy bomfim-v2 concluido; espelho www ainda desatualizado."

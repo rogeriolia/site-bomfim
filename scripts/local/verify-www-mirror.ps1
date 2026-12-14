@@ -12,8 +12,15 @@ if (-not (Test-Path $DistIndex)) { throw "Rode npm run build antes. Falta $DistI
 $localJs = [regex]::Match((Get-Content $DistIndex -Raw), 'index-[A-Za-z0-9_-]+\.js').Value
 $localHero = (Select-String -Path $DistIndex -Pattern '18-hero-corredor|05-hero-corredores|bomfim:site-build' -AllMatches).Matches.Value | Sort-Object -Unique
 
-$html = curl.exe -fsS -H "Cache-Control: no-cache" "$WwwUrl"
-if ($LASTEXITCODE -ne 0) { throw "Não foi possível buscar $WwwUrl" }
+$html = curl.exe -fsSL -H "Cache-Control: no-cache" -A "bomfim-www-verify" "$WwwUrl" 2>$null
+if ($LASTEXITCODE -ne 0) {
+  $html = curl.exe -fsS -H "Cache-Control: no-cache" -A "bomfim-www-verify" "$WwwUrl"
+  if ($LASTEXITCODE -ne 0) { throw "Não foi possível buscar $WwwUrl" }
+}
+if ($html -match 'bomfim-v2\.4lia\.com\.br/site-bomfim' -and $html -notmatch 'index-[A-Za-z0-9_-]+\.js') {
+  Write-Host "ok: www redireciona para bomfim-v2 (redirect-only)"
+  exit 0
+}
 
 $remoteJs = [regex]::Match($html, 'index-[A-Za-z0-9_-]+\.js').Value
 Write-Host "www bundle: $remoteJs"
