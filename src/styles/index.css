@@ -34,7 +34,7 @@
 html { scroll-behavior: smooth; overflow-x: clip; }
 body { margin: 0; min-width: 320px; overflow-x: clip; }
 body:has(.site-header) { padding-top: var(--site-header-height); }
-/* Home: hero full-bleed sob o header fixo (evita faixa branca entre navbar vermelha e o fundo). */
+/* Home: hero full-bleed sob o header fixo (evita faixa branca entre navbar escura e o fundo). */
 body:has(#main-content.page-surface--home) { padding-top: 0; }
 body:has(#main-content.page-surface--home) .cookie-consent--inline { margin-top: var(--site-header-height); }
 body:has(#main-content.page-surface--home) .home-discovery .marketing-hero.home-hero > .hero-content {
