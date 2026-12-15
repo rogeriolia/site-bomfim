@@ -14,7 +14,17 @@ function formatPhone(value) {
   return area + (number.length > 5 ? `${number.slice(0, 5)}-${number.slice(5)}` : number)
 }
 
-export default function RouteContactForm({ selectedRoutes, extras, onEdit, editHref, onRemoveRoute, onRemoveExtra, onComplete }) {
+export default function RouteContactForm({
+  selectedRoutes,
+  extras,
+  onEdit,
+  editHref,
+  onRemoveRoute,
+  onRemoveExtra,
+  onComplete,
+  hidePlanSummary = false,
+  extraMessage = '',
+}) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [phone, setPhone] = useState(() => readContactMemory().phone || '')
@@ -56,6 +66,7 @@ export default function RouteContactForm({ selectedRoutes, extras, onEdit, editH
     const messageParts = [
       'Contato a partir do planejador de rotas.',
       routeLines.length ? `Destinos: ${routeLines.join('; ')}` : '',
+      extraMessage,
       data.get('message') ? String(data.get('message')).trim() : '',
     ].filter(Boolean)
     setSubmitting(true)
@@ -90,6 +101,7 @@ export default function RouteContactForm({ selectedRoutes, extras, onEdit, editH
   }
 
   return <form noValidate className="route-contact route-contact-layout" onSubmit={handleSubmit}>
+    {!hidePlanSummary && (
     <div className="route-contact-plan">
     {count > 0 && <div className="route-contact-plan__heading"><p className="text-sm font-semibold" aria-live="polite">{summary}</p>{edit}</div>}
     {count > 0 && <><p className="route-contact-summary">{Object.entries(stateCounts).map(([uf, total]) => `${uf}: ${total} ${total === 1 ? 'destino' : 'destinos'}`).join(' · ') || 'Destinos reunidos para esta operação.'}</p><details className="route-contact-destinations"><summary>Consultar {count} {count === 1 ? 'destino' : 'destinos'}</summary><ul className="route-contact-locations">
@@ -97,6 +109,7 @@ export default function RouteContactForm({ selectedRoutes, extras, onEdit, editH
       {extras.map((item, index) => <li key={`${item.origin}-${item.destination}`}><span><strong>{item.origin}</strong> → {item.destination}</span>{onRemoveExtra && <button type="button" onClick={() => onRemoveExtra(index)} aria-label={`Remover ${item.destination}`}>Remover</button>}</li>)}
     </ul></details></>}
     </div>
+    )}
     <div className="route-contact-fields">
     <Field id="route-contact-name" name="name" label="Nome" error={errors.name} autoComplete="name" placeholder="Seu nome completo" />
     <Field id="route-contact-organization" name="organization" label="Empresa" error={errors.organization} autoComplete="organization" placeholder="Nome da empresa" />

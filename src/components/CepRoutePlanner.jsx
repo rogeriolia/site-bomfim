@@ -1,117 +1,455 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react'
-import { Button, Field } from './UI.jsx'
+import { ArrowRight, Download, X } from 'lucide-react'
+import { Button } from './UI.jsx'
 import RouteContactForm from './RouteContactForm.jsx'
-import FileDropzone from './FileDropzone.jsx'
 import StateFlag from './StateFlag.jsx'
 import '../styles/cep-planner.css'
 import cityData from '../../public/data/bomfim-cities.json'
 
-const clean = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const clean = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim()
 const cepMask = value => value.replace(/\D/g, '').slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2')
-const steps = ['Origem', 'Destinos', 'Sua carga', 'Revisão', 'Seu contato']
-const packagingOptions = [['caixa', 'Caixa'], ['fardo', 'Fardo'], ['rolo', 'Rolo'], ['engradado', 'Engradado'], ['outro', 'Outro']]
-const numberValue = value => Number(String(value).replace(',', '.')) || 0
+const CEP_PATTERN = /\d{5}-?\d{3}/g
+const CAPITAL_NAMES = ['RECIFE', 'SALVADOR', 'FORTALEZA', 'JOAO PESSOA', 'MACEIO', 'NATAL', 'ARACAJU']
 const originUnits = { PE: 'JABOATAO DOS GUARARAPES', CE: 'EUSEBIO', RN: 'PARNAMIRIM', PB: 'JOAO PESSOA', AL: 'MACEIO', SE: 'ARACAJU', BA: 'SIMOES FILHO' }
 const HIDDEN_UFS = new Set(['MA', 'PI'])
-const visibleCities = cities => cities.filter(city => !HIDDEN_UFS.has(city.uf))
+const cities = cityData.cities.filter(city => !HIDDEN_UFS.has(city.uf))
+const UFS = new Set(cityData.cities.map(city => city.uf.toLowerCase()))
+
+const leadLabel = days => (days == null ? null : `${days} ${days === 1 ? 'dia útil' : 'dias úteis'}`)
+
+function findByCep(raw) {
+  const cep = raw.replace(/\D/g, '')
+  if (cep.length !== 8) return null
+  const city = cities.find(c => cep >= c.cepFrom && cep <= c.cepTo)
+  return city ? { city, cep: cepMask(cep) } : null
+}
+
+function findByName(raw) {
+  const name = clean(raw)
+  const withUf = name.match(/^(.+?)(?:\s*[-,/]\s*|\s+)([a-z]{2})$/)
+  if (withUf && UFS.has(withUf[2])) {
+    const city = cities.find(c => clean(c.city) === withUf[1] && c.uf.toLowerCase() === withUf[2])
+    if (city) return city
+  }
+  return cities.find(c => clean(c.city) === name) || null
+}
+
+function tokenize(text) {
+  return text
+    .split(/[\n;\t]+/)
+    .flatMap(segment => {
+      const ceps = segment.match(CEP_PATTERN)
+      if (ceps && !/[a-z]/i.test(segment.replace(CEP_PATTERN, ''))) return ceps
+      return segment.split(',').reduce((tokens, part) => {
+        const value = part.trim()
+        if (!value) return tokens
+        if (tokens.length && UFS.has(value.toLowerCase())) tokens[tokens.length - 1] += ` ${value}`
+        else tokens.push(value)
+        return tokens
+      }, [])
+    })
+    .map(token => token.trim())
+    .filter(Boolean)
+}
+
 export default function CepRoutePlanner() {
-  const [step, setStep] = useState(0)
-  const [cities] = useState(() => visibleCities(cityData.cities))
   const [routes, setRoutes] = useState([])
-  const [origin, setOrigin] = useState(null)
-  const [destinations, setDestinations] = useState([])
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState('')
   const [routeStatus, setRouteStatus] = useState('loading')
-  const [busy, setBusy] = useState(false)
-  const [result, setResult] = useState(null)
-  const [completed, setCompleted] = useState(false)
-  const [cargo, setCargo] = useState({ product: '', productType: '', packaging: '', value: '', frequency: '', reference: '', notes: '' })
-  const [volumes, setVolumes] = useState([{ height: '', width: '', length: '', weight: '', quantity: '' }])
-  const [attachment, setAttachment] = useState(null)
-  const cargoForm = useRef(null)
-  const totals = volumes.reduce((sum, volume) => ({ count: sum.count + numberValue(volume.quantity), weight: sum.weight + numberValue(volume.quantity) * numberValue(volume.weight), cubage: sum.cubage + numberValue(volume.height) * numberValue(volume.width) * numberValue(volume.length) * numberValue(volume.quantity) / 1000000 }), { count: 0, weight: 0, cubage: 0 })
-  const formatNumber = value => value.toLocaleString('pt-BR', { maximumFractionDigits: 3 })
-  const updateCargo = event => setCargo(previous => ({ ...previous, [event.target.name]: event.target.value }))
-  const advance = () => { if (step === 2 && !cargoForm.current?.reportValidity()) return; changeStep(step + 1) }
-  const headingRef = useRef(null)
-  useEffect(() => { headingRef.current?.focus({ preventScroll: true }) }, [step, completed])
-  const complete = contact => {
-    const plan = { origin, destinations, cargo, volumes, totals, attachmentName: attachment?.name || null, contact, createdAt: new Date().toISOString() }
-    try { sessionStorage.setItem('bomfim-completed-plan', JSON.stringify(plan)) } catch { /* Completion remains available if storage is disabled. */ }
-    setCompleted(true)
-  }
-  const downloadPlan = () => {
-    const text = ['Planejamento de rotas Bomfim', `Origem: ${origin.city} · ${origin.uf} ${origin.cep || ''}`, ...destinations.map(d => `${d.city} · ${d.uf} ${d.cep || ''} — ${facts(d)}`), `Produto: ${cargo.product}`, `Tipo de produto: ${cargo.productType}`, `Embalagem: ${cargo.packaging}`, `Volumes: ${totals.count}`, `Peso total: ${formatNumber(totals.weight)} kg`, `Peso médio por volume: ${formatNumber(totals.count ? totals.weight / totals.count : 0)} kg`, `Cubagem: ${formatNumber(totals.cubage)} m³`, `Valor: R$ ${cargo.value}`, `Frequência: ${cargo.frequency}`, `Referência: ${cargo.reference}`, ...volumes.map((v, index) => `Grupo ${index + 1}: ${v.quantity} volumes, ${v.length} × ${v.width} × ${v.height} cm, ${v.weight} kg por volume`), `Observações: ${cargo.notes}`, `Anexo selecionado: ${attachment?.name || 'Nenhum'} (não transmitido)`].join('\n')
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
-    const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'minhas-rotas-bomfim.txt'; anchor.click(); URL.revokeObjectURL(url)
-  }
+  const [origin, setOrigin] = useState(null)
+  const [originQuery, setOriginQuery] = useState('')
+  const [destinations, setDestinations] = useState([])
+  const [notFound, setNotFound] = useState([])
+  const [destQuery, setDestQuery] = useState('')
+  const [status, setStatus] = useState('')
+  const originInputRef = useRef(null)
+  const destInputRef = useRef(null)
+  const ctaRef = useRef(null)
+
+  const capitals = useMemo(
+    () =>
+      CAPITAL_NAMES.map(name => cities.find(city => clean(city.city) === clean(name)))
+        .filter(Boolean)
+        .sort((a, b) => a.city.localeCompare(b.city, 'pt-BR')),
+    [],
+  )
+
   useEffect(() => {
     const controller = new AbortController()
-    import('../data/route-times.json').then(({ default: data }) => { if (!controller.signal.aborted) { setRoutes(data.rows.map(([originIndex, destinationIbge, distanceKm, leadTimeBusinessDays]) => ({ originIbge: data.origins[originIndex][0], origin: data.origins[originIndex][1], destinationIbge, distanceKm, leadTimeBusinessDays }))); setRouteStatus('ready') } }).catch(() => { if (!controller.signal.aborted) setRouteStatus('error') })
+    import('../data/route-times.json')
+      .then(({ default: data }) => {
+        if (controller.signal.aborted) return
+        setRoutes(
+          data.rows.map(([originIndex, destinationIbge, distanceKm, leadTimeBusinessDays]) => ({
+            originIbge: data.origins[originIndex][0],
+            origin: data.origins[originIndex][1],
+            destinationIbge,
+            distanceKm,
+            leadTimeBusinessDays,
+          })),
+        )
+        setRouteStatus('ready')
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setRouteStatus('error')
+      })
     return () => controller.abort()
   }, [])
+
   const findRoute = city => {
     if (!origin) return null
     const candidates = routes.filter(r => Number(r.destinationIbge) === Number(city.ibge))
-    return candidates.find(r => Number(r.originIbge) === Number(origin.ibge)) || candidates.find(r => clean(r.origin) === clean(originUnits[origin.uf])) || null
+    return (
+      candidates.find(r => Number(r.originIbge) === Number(origin.ibge)) ||
+      candidates.find(r => clean(r.origin) === clean(originUnits[origin.uf])) ||
+      null
+    )
   }
-  const select = city => {
-    if (HIDDEN_UFS.has(city.uf)) { setStatus('Este estado não aparece na consulta pública. Fale com o comercial.'); return }
-    if (!step) { setOrigin(city); setResult(null); setQuery(''); setStatus(''); setDestinations([]); setStep(1); return }
-    if (destinations.some(d => d.ibge === city.ibge && d.cep === city.cep)) { setStatus('Este destino já foi adicionado.'); return }
-    setDestinations(previous => [...previous, { ...city, route: findRoute(city) }]); setQuery(''); setResult(null); setStatus('Destino adicionado. Você pode buscar outro CEP.')
+
+  const rows = destinations
+    .map(destination => ({ ...destination, route: findRoute(destination) }))
+    .sort(
+      (a, b) =>
+        (a.route?.leadTimeBusinessDays ?? 99) - (b.route?.leadTimeBusinessDays ?? 99) ||
+        a.city.localeCompare(b.city, 'pt-BR'),
+    )
+  const leadTimes = rows.map(row => row.route?.leadTimeBusinessDays).filter(days => days != null)
+  const withoutLead = rows.length - leadTimes.length
+  const minLead = leadTimes.length ? Math.min(...leadTimes) : null
+  const maxLead = leadTimes.length ? Math.max(...leadTimes) : null
+
+  const pendingLabel = routeStatus === 'loading' ? 'Carregando…' : routeStatus === 'error' ? 'Indisponível' : 'Sob consulta'
+
+  const chooseOrigin = city => {
+    setOrigin(city)
+    setOriginQuery('')
+    setStatus('')
+    window.setTimeout(() => destInputRef.current?.focus(), 0)
   }
-  const search = async event => {
+
+  const submitOrigin = event => {
     event.preventDefault()
-    const cep = query.replace(/\D/g, '')
-    if (!/^\d/.test(query.trim())) {
-      const exact = cities.find(city => clean(`${city.city}`).trim() === clean(query).trim() || clean(`${city.city} ${city.uf}`).trim() === clean(query).trim())
-      if (exact) { select(exact); return }
-      setStatus(matches.length ? 'Escolha uma cidade nos resultados abaixo.' : 'Cidade não encontrada. Tente o nome sem a UF ou informe um CEP.'); return
+    const query = originQuery.trim()
+    if (!query) return
+    if (/^\d/.test(query)) {
+      const found = findByCep(query)
+      if (found) chooseOrigin({ ...found.city, cep: found.cep })
+      else setStatus('Este CEP não está na cobertura pública da Bomfim. Confira os números ou escolha uma cidade.')
+      return
     }
-    if (cep.length !== 8) { setStatus('Informe um CEP com 8 números ou escolha uma cidade nos resultados.'); return }
-    setBusy(true); setResult(null); setStatus('Localizando o endereço…')
-    try {
-      const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`)
-      const address = await response.json()
-      if (!response.ok || address.erro) throw Error('CEP não encontrado. Confira os números.')
-      const city = cities.find(c => Number(c.ibge) === Number(address.ibge) && cep >= c.cepFrom && cep <= c.cepTo)
-      if (!city) throw Error('Este CEP não consta na cobertura cadastrada da Bomfim.')
-      setResult({ ...city, cep: cepMask(cep), street: address.logradouro, neighborhood: address.bairro }); setStatus('Endereço localizado. Confira e confirme abaixo.')
-    } catch (error) { setStatus(error.message || 'Não foi possível consultar o CEP.') } finally { setBusy(false) }
+    const city = findByName(query)
+    if (city) chooseOrigin(city)
+    else setStatus(originMatches.length ? 'Escolha uma das cidades abaixo.' : 'Cidade não encontrada na cobertura da Bomfim.')
   }
-  const matches = query.length >= 2 && !/^\d/.test(query) ? cities.filter(c => clean(`${c.city} ${c.uf}`).includes(clean(query))).slice(0, 8) : []
-  const remove = index => setDestinations(previous => previous.filter((_, i) => i !== index))
-  const changeStep = next => { setStep(next); setQuery(''); setResult(null); setStatus('') }
-  const facts = city => { const route = findRoute(city); return route ? `${route.distanceKm == null ? 'Distância não cadastrada' : `${route.distanceKm.toLocaleString('pt-BR')} km`} · Prazo médio de entrega: ${route.leadTimeBusinessDays == null ? 'não cadastrado' : `${route.leadTimeBusinessDays} ${route.leadTimeBusinessDays === 1 ? 'dia útil' : 'dias úteis'}`}` : routeStatus === 'loading' ? 'Carregando distância e prazo…' : routeStatus === 'error' ? 'Prazos indisponíveis no momento' : 'Prazo não cadastrado para esta origem' }
-  const capitals = ['RECIFE', 'SALVADOR', 'FORTALEZA', 'JOAO PESSOA', 'MACEIO', 'NATAL', 'ARACAJU'].map(name => cities.find(city => clean(city.city) === clean(name))).filter(Boolean)
-  return <main className="cep-planner" data-ui>
-    <aside className="cep-planner__sidebar"><Link to="/rotas"><img className="logo-white" src="/assets/brand/bomfim-cargas.webp" alt="Bomfim Cargas" /></Link><p>Planejador de rotas</p><nav aria-label="Etapas do planejamento">{steps.map((title, index) => <button key={title} type="button" disabled={index > step} onClick={() => changeStep(index)} aria-current={index === step ? 'step' : undefined}><span>{index < step ? <Check size={18}/> : index + 1}</span><strong>{title}</strong></button>)}</nav><div className="cep-planner__help"><p>Planeje a partir do endereço da sua carga.</p><Link to="/comercial">Falar com a Bomfim →</Link></div></aside>
-    <section className="cep-planner__workspace"><header><span className="cep-planner__step-title">{completed ? 'Planejamento concluído' : ['Origem da carga', 'Destinos da operação', 'Perfil da carga', 'Revisão do planejamento', 'Seus dados de contato'][step]}</span><Link to="/rotas">Voltar ao site</Link></header><div className={`cep-planner__content ${step === 1 && !completed ? 'cep-planner__content--destinations' : ''}`}><h1 className="visually-hidden" ref={headingRef} tabIndex={-1}>{completed ? 'Seu planejamento está pronto.' : ['De onde sua carga sai?', 'Para onde sua carga vai?', 'Qual é o perfil da carga?', 'Confira seu planejamento', 'Converse com a Bomfim'][step]}</h1><p className="cep-planner__intro">{completed ? 'As rotas foram organizadas. Baixe o resumo para continuar a conversa com a equipe Bomfim.' : ['Informe o CEP da coleta. Também é possível buscar pelo nome da cidade.', 'Busque o CEP de entrega e adicione quantos destinos precisar.', 'Informe produtos, embalagens, medidas e frequência para planejar o transporte.', 'Revise seus destinos e os dados da carga.', 'Confira seus dados para concluir o planejamento.'][step]}</p>
-    {origin && !completed && (step === 1 || step === 3) && <div className="cep-planner__origin-summary"><div><span>Origem da carga</span><strong><StateFlag uf={origin.uf}/>{origin.city} · {origin.uf}</strong>{origin.cep && <small>CEP {origin.cep}</small>}</div><button type="button" onClick={() => changeStep(0)}>Alterar origem</button></div>}
-    {step < 2 && <>
-      <form className="cep-planner__search" onSubmit={search}>
-        <label htmlFor="planner-cep">{step ? 'CEP ou cidade de destino' : 'CEP ou cidade de origem'}</label>
-        <div><input id="planner-cep" value={query} autoComplete="off" placeholder="Ex.: Recife, Salvador ou 50030-230" onChange={event => { const value = event.target.value; setQuery(/^\d/.test(value) ? cepMask(value) : value); setResult(null); setStatus('') }}/><Button type="submit" disabled={busy || !query.trim()}>{busy ? 'Buscando…' : /^\d/.test(query) ? 'Buscar CEP' : 'Buscar cidade'}</Button></div>
-      </form>
-      {!query && <section className="cep-planner__capitals"><h2>Capitais atendidas</h2><p>Escolha uma capital ou digite outra cidade da base Bomfim.</p><div>{capitals.filter(city => step === 0 || city.ibge !== origin?.ibge).map(city => <button key={city.ibge} type="button" onClick={() => select(city)}><StateFlag uf={city.uf}/>{city.city} <span>· {city.uf}</span><ArrowRight size={16}/></button>)}</div></section>}
-      {status && <p className="cep-planner__status" role="status">{status}</p>}
-      {result && <div className="cep-planner__address"><strong><StateFlag uf={result.uf}/>{result.city} · {result.uf}</strong><p>{[result.street, result.neighborhood, result.cep].filter(Boolean).join(' · ')}</p>{step === 1 && <p>{facts(result)}</p>}<Button onClick={() => select(result)}>{step ? 'Adicionar destino' : 'Usar esta origem'} <ArrowRight size={16}/></Button></div>}
-      {matches.length > 0 && <ul className="cep-planner__results" aria-label="Cidades encontradas">{matches.map((city, index) => <li key={`${city.ibge}-${index}`}><button type="button" onClick={() => select(city)}><span><strong><StateFlag uf={city.uf}/>{city.city} · {city.uf}</strong><small>{step ? facts(city) : `CEP ${cepMask(city.cepFrom)} a ${cepMask(city.cepTo)}`}</small></span><ArrowRight size={18}/></button></li>)}</ul>}
-    </>}
-    {(step === 1 || step === 3) && <section className="cep-planner__selected"><h2>Seus destinos <span>{destinations.length}</span></h2>{destinations.length ? <ul>{destinations.map((city, index) => <li key={`${city.ibge}-${index}`}><div><strong><StateFlag uf={city.uf}/>{city.city} · {city.uf}</strong>{city.cep && <p>{[city.street, city.cep].filter(Boolean).join(' · ')}</p>}<small>{facts(city)}</small></div><button type="button" onClick={() => remove(index)} aria-label={`Remover ${city.city}`}><X size={18}/></button></li>)}</ul> : <p>Os endereços adicionados aparecerão aqui.</p>}<p className="cep-planner__footnote">Distâncias e prazos são referências da base operacional, contadas em dias úteis. Quando o trecho parte da unidade responsável, o prazo não inclui uma nova estimativa de coleta no endereço.</p></section>}
-    {step === 2 && <form ref={cargoForm} className="planner-cargo" onSubmit={event => { event.preventDefault(); advance() }}>
-      <div className="planner-cargo__grid"><Field id="plan-product" name="product" label="O que será transportado?" value={cargo.product} onChange={updateCargo} required placeholder="Descreva os produtos"/><Field id="plan-product-type" name="productType" label="Tipo de produto" as="select" value={cargo.productType} onChange={updateCargo} required options={[{ value: '', label: 'Selecione' }, ...['Produtos industriais', 'Varejo', 'Alimentos e bebidas', 'E-commerce', 'Outro'].map(value => ({ value, label: value }))]}/><Field id="plan-value" name="value" label="Valor da mercadoria (R$)" inputMode="numeric" value={cargo.value} onChange={event => { const digits = event.target.value.replace(/\D/g, ''); setCargo(previous => ({ ...previous, value: digits ? (Number(digits) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '' })) }} required placeholder="0,00"/><Field id="plan-frequency" name="frequency" label="Frequência dos embarques" as="select" value={cargo.frequency} onChange={updateCargo} required options={[{ value: '', label: 'Selecione' }, ...['Pontual', 'Diária', 'Semanal', 'Mensal', 'A definir'].map(value => ({ value, label: value }))]}/></div>
-      <fieldset className="quote-wizard__packaging"><legend>Tipo de embalagem</legend><div className="quote-wizard__packaging-options">{packagingOptions.map(([value, label]) => <label key={value} className={cargo.packaging === value ? 'is-selected' : ''}><input type="radio" name="packaging" value={value} checked={cargo.packaging === value} onChange={updateCargo} required/><img src={`${import.meta.env.BASE_URL}assets/quote/packaging/${value}.webp`} alt=""/><span>{label}</span></label>)}</div></fieldset>
-      <section><h2>Medidas, peso e volumes</h2><p>Informe as medidas externas em centímetros e o peso médio de cada volume do grupo. Adicione outro grupo para tamanhos ou pesos diferentes.</p>{volumes.map((volume, index) => <div className="planner-cargo__volume" key={index}><strong>Grupo {index + 1}</strong><div className="planner-cargo__grid">{[['length', 'Comprimento (cm)'], ['width', 'Largura (cm)'], ['height', 'Altura (cm)'], ['weight', 'Peso por volume (kg)'], ['quantity', 'Quantidade de volumes']].map(([key, label]) => <Field key={key} id={`plan-volume-${index}-${key}`} label={label} type="number" inputMode={key === 'quantity' ? 'numeric' : 'decimal'} min={key === 'quantity' ? '1' : '0.001'} step={key === 'quantity' ? '1' : 'any'} required value={volume[key]} onChange={event => setVolumes(previous => previous.map((v, i) => i === index ? { ...v, [key]: event.target.value } : v))}/>)}</div>{volumes.length > 1 && <button type="button" onClick={() => setVolumes(previous => previous.filter((_, i) => i !== index))}>Remover grupo</button>}</div>)}<Button variant="outline" onClick={() => setVolumes(previous => [...previous, { height: '', width: '', length: '', weight: '', quantity: '' }])}>Adicionar grupo de volumes</Button><div className="planner-cargo__totals"><span>Volumes <strong>{totals.count}</strong></span><span>Peso total <strong>{formatNumber(totals.weight)} kg</strong></span><span>Peso médio <strong>{formatNumber(totals.count ? totals.weight / totals.count : 0)} kg/volume</strong></span><span>Cubagem <strong>{formatNumber(totals.cubage)} m³</strong></span></div></section>
-      <Field id="plan-reference" name="reference" label="Pedido ou nota fiscal (opcional)" value={cargo.reference} onChange={updateCargo}/><Field id="plan-notes" name="notes" label="Observações sobre a operação (opcional)" as="textarea" value={cargo.notes} onChange={updateCargo}/><FileDropzone file={attachment} onChange={setAttachment}/><p className="cep-planner__footnote">O arquivo fica selecionado nesta sessão; anexos ainda não são transmitidos.</p>
-    </form>}
-    {step === 3 && <section className="planner-cargo"><h2>Perfil da carga <button type="button" onClick={() => changeStep(2)}>Editar carga</button></h2><p>{cargo.product} · {cargo.productType} · {cargo.packaging}</p><div className="planner-cargo__totals"><span>Volumes <strong>{totals.count}</strong></span><span>Peso total <strong>{formatNumber(totals.weight)} kg</strong></span><span>Peso médio <strong>{formatNumber(totals.count ? totals.weight / totals.count : 0)} kg/volume</strong></span><span>Cubagem <strong>{formatNumber(totals.cubage)} m³</strong></span></div><p>Valor: R$ {cargo.value} · Frequência: {cargo.frequency}</p>{cargo.notes && <p>{cargo.notes}</p>}{attachment && <p>Anexo selecionado: {attachment.name}</p>}</section>}
-    {step === 4 && !completed && <RouteContactForm selectedRoutes={[]} extras={destinations.map(d => ({ origin: `${origin.city} · ${origin.cep || origin.uf}`, destination: `${d.city} · ${d.cep || d.uf}` }))} onEdit={() => changeStep(3)} onRemoveExtra={remove} onComplete={complete}/>}
-    {completed && <section className="cep-planner__success" aria-label="Planejamento concluído"><div className="cep-planner__success-mark"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35"/><path d="m23 41 11 11 23-25"/></svg></div><h2>{destinations.length} {destinations.length === 1 ? 'destino organizado' : 'destinos organizados'}</h2><p>Saída de {origin.city} · {origin.uf}</p><p>Planejamento concluído neste navegador. O envio ao comercial ainda não está disponível.</p><div><Button onClick={downloadPlan}>Baixar minhas rotas <ArrowRight size={16}/></Button><Button variant="outline" onClick={() => { setCompleted(false); changeStep(2) }}>Revisar planejamento</Button></div><Link to="/comercial">Continuar com o comercial →</Link></section>}
-    </div>{step < 4 && <footer><button type="button" onClick={() => step ? changeStep(step - 1) : null} disabled={!step}><ArrowLeft size={17}/>Voltar</button><span>{destinations.length} destinos adicionados</span><Button disabled={!destinations.length || !step} onClick={advance}>{['Continuar', 'Informar carga', 'Revisar planejamento', 'Continuar para contato'][step]}<ArrowRight size={17}/></Button></footer>}</section>
-  </main>
+
+  const addDestinations = text => {
+    const tokens = tokenize(text)
+    if (!tokens.length) return
+    const next = new Map(destinations.map(destination => [destination.ibge, destination]))
+    const missing = []
+    let added = 0
+    tokens.forEach(token => {
+      const byCep = /^\d/.test(token) ? findByCep(token) : null
+      const city = byCep?.city || (!/^\d/.test(token) ? findByName(token) : null)
+      if (!city) {
+        missing.push(/^\d/.test(token) ? cepMask(token) : token)
+        return
+      }
+      const current = next.get(city.ibge)
+      const ceps = byCep && !current?.ceps.includes(byCep.cep) ? [...(current?.ceps || []), byCep.cep] : current?.ceps || []
+      if (!current) added += 1
+      next.set(city.ibge, { ...city, ceps })
+    })
+    setDestinations([...next.values()])
+    setNotFound(previous => [...new Set([...previous, ...missing])])
+    setDestQuery('')
+    const parts = []
+    if (added) parts.push(`${added} ${added === 1 ? 'destino adicionado' : 'destinos adicionados'}`)
+    if (!added && !missing.length) parts.push('Esses destinos já estão na lista')
+    if (missing.length) parts.push(`${missing.length} não ${missing.length === 1 ? 'encontrado' : 'encontrados'} na cobertura`)
+    setStatus(`${parts.join(' · ')}.`)
+  }
+
+  const submitDestinations = event => {
+    event.preventDefault()
+    addDestinations(destQuery)
+  }
+
+  const removeDestination = ibge => setDestinations(previous => previous.filter(destination => destination.ibge !== ibge))
+
+  const clearList = () => {
+    setDestinations([])
+    setNotFound([])
+    setStatus('')
+    destInputRef.current?.focus()
+  }
+
+  const changeOrigin = () => {
+    setOrigin(null)
+    setStatus('')
+    window.setTimeout(() => originInputRef.current?.focus(), 0)
+  }
+
+  const downloadCsv = () => {
+    const originLabel = `${origin.city} - ${origin.uf}`
+    const header = ['Origem', 'Destino', 'UF', 'CEPs informados', 'Distância (km)', 'Prazo médio (dias úteis)']
+    const lines = rows.map(row => [originLabel, row.city, row.uf, row.ceps.join(' '), row.route?.distanceKm ?? '', row.route?.leadTimeBusinessDays ?? 'Sob consulta'])
+    notFound.forEach(token => lines.push([originLabel, token, '', '', '', 'Fora da cobertura pública']))
+    const csv = `\uFEFF${[header, ...lines].map(cols => cols.map(value => `"${String(value).replace(/"/g, '""')}"`).join(';')).join('\r\n')}`
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = 'prazos-bomfim.csv'
+    anchor.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const originMatches =
+    originQuery.length >= 2 && !/^\d/.test(originQuery)
+      ? cities.filter(c => clean(`${c.city} ${c.uf}`).includes(clean(originQuery))).slice(0, 6)
+      : []
+  const destTyping = destQuery.trim()
+  const destMatches =
+    destTyping.length >= 2 && !/^\d/.test(destTyping) && !/[\n,;]/.test(destQuery)
+      ? cities.filter(c => clean(`${c.city} ${c.uf}`).includes(clean(destTyping)) && !destinations.some(d => d.ibge === c.ibge)).slice(0, 6)
+      : []
+
+  const contactExtras = rows.map(row => ({
+    origin: `${origin?.city} · ${origin?.uf}`,
+    destination: `${row.city} · ${row.uf}${row.route?.leadTimeBusinessDays != null ? ` (${leadLabel(row.route.leadTimeBusinessDays)})` : ''}`,
+  }))
+
+  return (
+    <main className="cep-planner" data-ui>
+      <aside className="cep-planner__sidebar">
+        <Link to="/rotas">
+          <img className="logo-white" src="/assets/brand/bomfim-cargas.webp" alt="Bomfim Cargas" />
+        </Link>
+        <p>Rotas e prazos</p>
+        <div className="cep-planner__help">
+          <p>Consulte prazos médios de entrega a partir da sua origem.</p>
+          <Link to="/comercial">Falar com a Bomfim →</Link>
+        </div>
+      </aside>
+
+      <section className="cep-planner__workspace">
+        <header>
+          <h1 className="cep-planner__page-title">Consulte rotas e prazos</h1>
+          <Link to="/rotas">Voltar ao site</Link>
+        </header>
+
+        <div className="cep-planner__content">
+          {!origin ? (
+            <section className="cep-planner__block" aria-labelledby="planner-origin-title">
+              <h2 id="planner-origin-title">De onde sai sua carga?</h2>
+              <form className="cep-planner__search" onSubmit={submitOrigin}>
+                <label htmlFor="planner-origin" className="visually-hidden">
+                  Cidade ou CEP de origem
+                </label>
+                <div>
+                  <input
+                    id="planner-origin"
+                    ref={originInputRef}
+                    value={originQuery}
+                    autoComplete="off"
+                    placeholder="Cidade ou CEP"
+                    onChange={event => {
+                      const value = event.target.value
+                      setOriginQuery(/^\d/.test(value) ? cepMask(value) : value)
+                      setStatus('')
+                    }}
+                  />
+                  <Button type="submit" disabled={!originQuery.trim()}>
+                    Continuar
+                  </Button>
+                </div>
+              </form>
+              {status && (
+                <p className="cep-planner__status" role="status">
+                  {status}
+                </p>
+              )}
+              {originMatches.length > 0 && (
+                <ul className="cep-planner__suggestions" aria-label="Cidades encontradas">
+                  {originMatches.map(city => (
+                    <li key={city.ibge}>
+                      <button type="button" onClick={() => chooseOrigin(city)}>
+                        <StateFlag uf={city.uf} />
+                        {city.city} <span>· {city.uf}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {!originQuery && (
+                <div className="cep-planner__capitals">
+                  <h3>Capitais</h3>
+                  <div>
+                    {capitals.map(city => (
+                      <button key={city.ibge} type="button" onClick={() => chooseOrigin(city)}>
+                        <span>
+                          <StateFlag uf={city.uf} />
+                          {city.city} <small>· {city.uf}</small>
+                        </span>
+                        <ArrowRight size={16} aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          ) : (
+            <>
+              <div className="cep-planner__origin-summary">
+                <p>
+                  Saindo de{' '}
+                  <strong>
+                    <StateFlag uf={origin.uf} />
+                    {origin.city} · {origin.uf}
+                  </strong>
+                </p>
+                <button type="button" onClick={changeOrigin}>
+                  Alterar
+                </button>
+              </div>
+
+              <section className="cep-planner__block" aria-labelledby="planner-destinations-title">
+                <h2 id="planner-destinations-title">Para onde você envia?</h2>
+                <p className="cep-planner__hint">Digite uma cidade ou cole sua lista de cidades ou CEPs, uma por linha.</p>
+                <form className="cep-planner__bulk" onSubmit={submitDestinations}>
+                  <label htmlFor="planner-destinations" className="visually-hidden">
+                    Cidades ou CEPs de destino
+                  </label>
+                  <textarea
+                    id="planner-destinations"
+                    ref={destInputRef}
+                    rows={destQuery.includes('\n') ? 6 : 2}
+                    value={destQuery}
+                    autoComplete="off"
+                    placeholder={'Ex.: Caruaru\nNatal - RN\n58010-000'}
+                    onChange={event => {
+                      setDestQuery(event.target.value)
+                      setStatus('')
+                    }}
+                    onKeyDown={event => {
+                      if (event.key === 'Enter' && !event.shiftKey) {
+                        event.preventDefault()
+                        addDestinations(destQuery)
+                      }
+                    }}
+                  />
+                  <Button type="submit" disabled={!destTyping}>
+                    Ver prazos
+                  </Button>
+                </form>
+                {destMatches.length > 0 && (
+                  <ul className="cep-planner__suggestions" aria-label="Cidades encontradas">
+                    {destMatches.map(city => (
+                      <li key={city.ibge}>
+                        <button type="button" onClick={() => addDestinations(`${city.city} ${city.uf}`)}>
+                          <StateFlag uf={city.uf} />
+                          {city.city} <span>· {city.uf}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {status && (
+                  <p className="cep-planner__status" role="status">
+                    {status}
+                  </p>
+                )}
+              </section>
+
+              {rows.length > 0 && (
+                <section className="cep-planner__block cep-planner__results" aria-labelledby="planner-results-title">
+                  <div className="cep-planner__results-head">
+                    <div>
+                      <h2 id="planner-results-title">
+                        {rows.length} {rows.length === 1 ? 'destino' : 'destinos'}
+                      </h2>
+                      <p>
+                        {minLead != null && (minLead === maxLead ? `Prazo médio de ${leadLabel(minLead)}` : `Prazos de ${minLead} a ${leadLabel(maxLead)}`)}
+                        {withoutLead > 0 && `${minLead != null ? ' · ' : ''}${withoutLead} sob consulta`}
+                      </p>
+                    </div>
+                    <div className="cep-planner__results-actions">
+                      <button type="button" onClick={downloadCsv}>
+                        <Download size={16} aria-hidden="true" /> Baixar planilha
+                      </button>
+                      <button type="button" onClick={clearList}>
+                        Limpar lista
+                      </button>
+                    </div>
+                  </div>
+                  <table className="cep-planner__table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Destino</th>
+                        <th scope="col">Distância</th>
+                        <th scope="col">Prazo médio</th>
+                        <th scope="col">
+                          <span className="visually-hidden">Remover</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map(row => (
+                        <tr key={row.ibge}>
+                          <td>
+                            <strong>
+                              <StateFlag uf={row.uf} />
+                              {row.city} · {row.uf}
+                            </strong>
+                            {row.ceps.length > 0 && <small>CEP {row.ceps.join(', ')}</small>}
+                          </td>
+                          <td>{row.route?.distanceKm != null ? `${row.route.distanceKm.toLocaleString('pt-BR')} km` : '—'}</td>
+                          <td>{leadLabel(row.route?.leadTimeBusinessDays) || pendingLabel}</td>
+                          <td>
+                            <button type="button" onClick={() => removeDestination(row.ibge)} aria-label={`Remover ${row.city}`}>
+                              <X size={16} />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {notFound.length > 0 && (
+                    <p className="cep-planner__not-found">
+                      <strong>Fora da cobertura pública:</strong> {notFound.join(', ')}. O comercial pode verificar esses destinos.
+                    </p>
+                  )}
+                  <p className="cep-planner__footnote">Prazos médios em dias úteis, como referência da operação. Valores de frete são tratados com o comercial.</p>
+                </section>
+              )}
+
+              {rows.length > 0 && (
+                <section ref={ctaRef} className="cep-planner__block cep-planner__cta" aria-labelledby="planner-cta-title">
+                  <h2 id="planner-cta-title">Leve essa lista para o comercial</h2>
+                  <p>Enviamos seus destinos e prazos para a equipe Bomfim, que retorna com as condições para sua operação.</p>
+                  <RouteContactForm
+                    selectedRoutes={[]}
+                    extras={contactExtras}
+                    hidePlanSummary
+                    extraMessage={notFound.length ? `Destinos fora da cobertura pública: ${notFound.join(', ')}` : ''}
+                  />
+                </section>
+              )}
+            </>
+          )}
+        </div>
+
+        {rows.length > 0 && (
+          <footer className="cep-planner__mobile-bar">
+            <span>
+              {rows.length} {rows.length === 1 ? 'destino' : 'destinos'}
+            </span>
+            <Button onClick={() => ctaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+              Falar com o comercial
+            </Button>
+          </footer>
+        )}
+      </section>
+    </main>
+  )
 }

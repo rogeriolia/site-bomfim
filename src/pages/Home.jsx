@@ -7,6 +7,7 @@ import EditorialFeature from '../components/EditorialFeature.jsx'
 import SolutionCard from '../components/SolutionCard.jsx'
 import { HeroActions, MarketingHero } from '../components/MarketingHero.jsx'
 import { HOME_HERO_CAROUSEL, HOME_HERO_OBJECT_POSITIONS } from '../data/homeHeroCarousel.js'
+import HomeProofCounters from '../components/HomeProofCounters.jsx'
 import { HOME_HERO_SUBTITLE, resolveHomeHeroTitle } from '../utils/homeHeroTitle.js'
 
 const quickLinks = [
@@ -20,13 +21,6 @@ const services = [
   { slug: 'embarques-recorrentes', name: 'Embarques recorrentes', intro: 'Destinos e frequências definidos para a reposição da sua empresa.', image: '/assets/visuals-2026/08-motorista.webp' },
   { slug: 'coleta-programada', name: 'Coleta programada', intro: 'Retirada alinhada à preparação e à expedição da carga.', image: '/assets/visuals-2026/03-hero-coleta.webp' },
   { slug: 'distribuicao-personalizada', name: 'Transferências e distribuição', intro: 'Entre filiais ou para vários destinos na mesma operação.', image: '/assets/visuals-2026/14-distribuicao-urbana.webp' },
-]
-
-const operationStats = [
-  { value: '21 mil+', label: 'entregas realizadas por mês' },
-  { value: '5.400 t', label: 'transportadas por mês' },
-  { value: '400+', label: 'colaboradores diretos' },
-  { value: '8', label: 'unidades no Nordeste' },
 ]
 
 function DiscoveryHome() {
@@ -116,18 +110,10 @@ function DiscoveryHome() {
         <div className="container-site">
           <div className="home-proof__intro" data-scroll-reveal>
             <h2 id="home-proof-title" className="heading">
-              Números da operação em 2025
+              Bomfim em números
             </h2>
-            <p>Dados de janeiro a dezembro de 2025.</p>
           </div>
-          <div className="home-proof__stats">
-            {operationStats.map((stat, index) => (
-              <div key={stat.label} data-scroll-reveal style={{ '--reveal-delay': `${index * 55}ms` }}>
-                <strong>{stat.value}</strong>
-                <span>{stat.label}</span>
-              </div>
-            ))}
-          </div>
+          <HomeProofCounters />
         </div>
       </section>
 

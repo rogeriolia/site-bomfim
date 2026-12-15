@@ -404,6 +404,13 @@ img { display: block; max-width: 100%; }
 .route-loading h1 { font-size: clamp(20px, 4vw, 28px); font-weight: 700; }
 .route-loading__retry { min-height: 48px; padding: 12px 24px; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 700; }
 .route-loading > a { text-underline-offset: 4px; text-decoration: underline; }
+.brand-loader { gap: 22px; }
+.brand-loader__logo { animation: brand-loader-pulse 1.6s ease-in-out infinite; }
+.brand-loader__track { position: relative; display: block; width: 140px; height: 3px; overflow: hidden; border-radius: 999px; background: #ffffff26; }
+.brand-loader__track > span { position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: inherit; background: var(--brand); animation: brand-loader-slide 1.2s cubic-bezier(.65, 0, .35, 1) infinite; }
+@keyframes brand-loader-pulse { 0%, 100% { opacity: .55; transform: scale(.98); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes brand-loader-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .brand-loader__logo, .brand-loader__track > span { animation: none; } .brand-loader__track > span { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .scroll-pending, .scroll-reveal-pending { opacity: 1; } .page-surface main > :first-child h1, .scroll-entered, .scroll-reveal-entered, .navigation-progress::after { animation: none; } }
 .site-header__mega-wrap { animation: menu-enter var(--motion-fast) var(--motion-ease) both; }
 @keyframes menu-enter { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }

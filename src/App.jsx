@@ -2,6 +2,7 @@ import { Suspense, useDeferredValue, useEffect, useLayoutEffect, useRef, useStat
 import { lazyPage as lazy } from './utils/pageLoading.js'
 import NavigationPrefetch from './components/NavigationPrefetch.jsx'
 import PageLoadBoundary from './components/PageLoadBoundary.jsx'
+import BrandLoader from './components/BrandLoader.jsx'
 const InstitutionalPage = lazy(() => import('./pages/Institutional.jsx'))
 const BrandTests = lazy(() => import('./pages/BrandTests.jsx'))
 const ThankYouPage = lazy(() => import('./pages/ThankYou.jsx'))
@@ -183,7 +184,7 @@ export default function App() {
   return <>
     <NavigationPrefetch getPage={getPage} />
     {pending && <div className="navigation-progress" role="status"><span className="visually-hidden">Carregando próxima página…</span></div>}
-    <PageLoadBoundary><Suspense fallback={<div className="route-loading" role="status"><img src={`${import.meta.env.BASE_URL}assets/brand/bomfim-cargas.webp`} width="150" height="48" alt="Bomfim Cargas" /><p>Preparando sua página…</p></div>}>
+    <PageLoadBoundary><Suspense fallback={<BrandLoader />}>
       <div aria-busy={pending}><SitePages location={displayedLocation} /></div>
     </Suspense></PageLoadBoundary>
   </>
