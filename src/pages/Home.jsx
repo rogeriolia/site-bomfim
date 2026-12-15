@@ -19,7 +19,7 @@ const services = [
   { slug: 'carga-fracionada', name: 'Carga fracionada', intro: 'Envios compartilhados com cargas de outras empresas.', image: '/assets/visuals-2026/06-conferencia.webp' },
   { slug: 'embarques-recorrentes', name: 'Embarques recorrentes', intro: 'Destinos e frequências definidos para a reposição da sua empresa.', image: '/assets/visuals-2026/08-motorista.webp' },
   { slug: 'coleta-programada', name: 'Coleta programada', intro: 'Retirada alinhada à preparação e à expedição da carga.', image: '/assets/visuals-2026/03-hero-coleta.webp' },
-  { slug: 'distribuicao-personalizada', name: 'Distribuição personalizada', intro: 'Entregas em várias cidades e transferências entre filiais.', image: '/assets/visuals-2026/14-distribuicao-urbana.webp' },
+  { slug: 'distribuicao-personalizada', name: 'Transferências e distribuição', intro: 'Entre filiais ou para vários destinos na mesma operação.', image: '/assets/visuals-2026/14-distribuicao-urbana.webp' },
 ]
 
 const operationStats = [
@@ -41,6 +41,8 @@ function DiscoveryHome() {
           objectPositions: HOME_HERO_OBJECT_POSITIONS,
           showPlaybackControl: true,
           wipeTransition: true,
+          rotationMs: 4200,
+          wipeMs: 620,
         }}
       >
         <div className="max-w-[680px]">

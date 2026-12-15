@@ -8,7 +8,7 @@ const ThankYouPage = lazy(() => import('./pages/ThankYou.jsx'))
 import HomeReturnNotice from './components/HomeReturnNotice.jsx'
 import { applyPageMetadata } from './data/pageMetadata.js'
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
-import { routePlannerEnabled } from './data/features.js'
+import { deliveryAlertEnabled, routePlannerEnabled } from './data/features.js'
 import SiteHeader from './components/SiteHeader.jsx'
 import DeliveryAlert from './components/DeliveryAlert.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
@@ -109,7 +109,7 @@ function SitePages({ location }) {
     <a href="#main-content" className="visually-hidden focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:h-auto focus:w-auto focus:overflow-visible focus:whitespace-normal focus:rounded-lg focus:bg-white focus:p-3">Pular para o conteúdo</a>
     {!routePlanner && !siteAdmin && !thankYou && pathname !== '/campanhas' && <SiteHeader mode={landing || paidLanding ? 'conversion' : returningHome ? 'returning' : contentPortal ? 'content' : 'site'} />}
     {homePage && <CookieConsent enabled placement="inline" />}
-    <DeliveryAlert enabled={!routePlanner && !siteAdmin && !landing && !paidLanding && !thankYou && !homePage} />
+    <DeliveryAlert enabled={deliveryAlertEnabled && !routePlanner && !siteAdmin && !landing && !paidLanding && !thankYou && !homePage} />
     <LandingTelemetry pathname={pathname} />
     {!thankYou && !siteAdmin && <TrackLauncher />}
     {pathname === "/" && <HomeReturnNotice />}
@@ -124,6 +124,7 @@ function SitePages({ location }) {
         <Route path="/rotas/:id" element={<CorridorPage />} />
         <Route path="/conteudos" element={<ContentPage />} />
         <Route path="/conteudos/:slug" element={<ArticlePage />} />
+        <Route path="/solucoes/transferencias-interestaduais" element={<Navigate to="/solucoes/distribuicao-personalizada" replace />} />
         <Route path="/solucoes/:slug?" element={<ServiceDetail />} />
         <Route path="/tecnologia" element={<InstitutionalPage pageKey="tecnologia" />} />
         <Route path="/estrutura" element={<InstitutionalPage pageKey="estrutura" />} />
@@ -131,7 +132,7 @@ function SitePages({ location }) {
         <Route path="/contato" element={<ConversionPage kind="contact" />} />
         <Route path="/comercial" element={<ConversionPage kind="commercial" />} />
         <Route path="/cotacao" element={<QuoteWizard />} />
-        <Route path="/coleta" element={<ConversionPage kind="collection" />} />
+        <Route path="/coleta" element={<ConversionPage kind="collection" dedicated />} />
         <Route path="/unidades" element={<UnitsPage />} />
         <Route path="/admin/site" element={<SiteAdmin />} />
         <Route path="/canal-de-denuncias" element={<ContactPage report />} />

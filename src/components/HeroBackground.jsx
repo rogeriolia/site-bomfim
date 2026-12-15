@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 
-const ROTATION_MS = 3000
-const WIPE_MS = 500
+const ROTATION_MS = 4200
+const WIPE_MS = 620
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(() =>

@@ -26,8 +26,8 @@ const navigationSource = [
         "href": "/estrutura"
       },
       {
-        "label": "Tecnologia e acompanhamento",
-        "description": "Entenda como os sistemas apoiam o controle dos embarques.",
+        "label": "Tecnologia e infraestrutura",
+        "description": "TMS, roteirização, mobile e EDI no acompanhamento da carga.",
         "href": "/tecnologia"
       },
       {
@@ -69,8 +69,8 @@ const navigationSource = [
             "href": "/solucoes/coleta-programada"
           },
           {
-            "label": "Distribuição personalizada",
-            "description": "Planeje entregas para clientes e transferências entre filiais.",
+            "label": "Transferências interestaduais e distribuição",
+            "description": "Movimente estoque entre filiais e atenda vários destinos.",
             "href": "/solucoes/distribuicao-personalizada"
           },
           {

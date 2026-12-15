@@ -46,8 +46,8 @@ export default function ServiceDetail() {
     <main className="service-detail service-detail--cards">
       <div className="container-site service-detail__shell">
         <aside className="service-detail__sidebar">
-          <nav className="service-detail__index" aria-label="Nesta página">
-            <strong>Nesta página</strong>
+          <nav className="service-detail__index" aria-label="Outras soluções">
+            <strong>Outras soluções</strong>
             {SOLUTION_NAV_SLUGS.map((itemSlug) => serviceBySlug[itemSlug])
               .filter(Boolean)
               .map((item) => (
@@ -133,9 +133,8 @@ export default function ServiceDetail() {
                   Vamos entender o que sua operação precisa.
                 </h2>
                 <p>
-                  Para um embarque pontual, comece pela cotação com os dados da carga e do trajeto. Se sua empresa
-                  embarca todos os meses, fale com o time comercial: condições especiais podem ser preparadas de acordo
-                  com a sua necessidade, frequência e perfil de operação.
+                  Embarque pontual: use a cotação com origem e destino. Rotina recorrente: o comercial alinha frequência,
+                  volume e condições da operação.
                 </p>
                 <div className="service-detail__commercial-actions">
                   <Button href="/cotacao">

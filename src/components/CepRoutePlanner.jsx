@@ -14,9 +14,11 @@ const steps = ['Origem', 'Destinos', 'Sua carga', 'Revisão', 'Seu contato']
 const packagingOptions = [['caixa', 'Caixa'], ['fardo', 'Fardo'], ['rolo', 'Rolo'], ['engradado', 'Engradado'], ['outro', 'Outro']]
 const numberValue = value => Number(String(value).replace(',', '.')) || 0
 const originUnits = { PE: 'JABOATAO DOS GUARARAPES', CE: 'EUSEBIO', RN: 'PARNAMIRIM', PB: 'JOAO PESSOA', AL: 'MACEIO', SE: 'ARACAJU', BA: 'SIMOES FILHO' }
+const HIDDEN_UFS = new Set(['MA', 'PI'])
+const visibleCities = cities => cities.filter(city => !HIDDEN_UFS.has(city.uf))
 export default function CepRoutePlanner() {
   const [step, setStep] = useState(0)
-  const [cities] = useState(cityData.cities)
+  const [cities] = useState(() => visibleCities(cityData.cities))
   const [routes, setRoutes] = useState([])
   const [origin, setOrigin] = useState(null)
   const [destinations, setDestinations] = useState([])
@@ -57,7 +59,7 @@ export default function CepRoutePlanner() {
     return candidates.find(r => Number(r.originIbge) === Number(origin.ibge)) || candidates.find(r => clean(r.origin) === clean(originUnits[origin.uf])) || null
   }
   const select = city => {
-    if (city.availability === 'exception') { setStatus('Para MA e PI, fale com o comercial sobre as condições do seu contrato.'); return }
+    if (HIDDEN_UFS.has(city.uf)) { setStatus('Este estado não aparece na consulta pública. Fale com o comercial.'); return }
     if (!step) { setOrigin(city); setResult(null); setQuery(''); setStatus(''); setDestinations([]); setStep(1); return }
     if (destinations.some(d => d.ibge === city.ibge && d.cep === city.cep)) { setStatus('Este destino já foi adicionado.'); return }
     setDestinations(previous => [...previous, { ...city, route: findRoute(city) }]); setQuery(''); setResult(null); setStatus('Destino adicionado. Você pode buscar outro CEP.')
@@ -98,7 +100,7 @@ export default function CepRoutePlanner() {
       {!query && <section className="cep-planner__capitals"><h2>Capitais atendidas</h2><p>Escolha uma capital ou digite outra cidade da base Bomfim.</p><div>{capitals.filter(city => step === 0 || city.ibge !== origin?.ibge).map(city => <button key={city.ibge} type="button" onClick={() => select(city)}><StateFlag uf={city.uf}/>{city.city} <span>· {city.uf}</span><ArrowRight size={16}/></button>)}</div></section>}
       {status && <p className="cep-planner__status" role="status">{status}</p>}
       {result && <div className="cep-planner__address"><strong><StateFlag uf={result.uf}/>{result.city} · {result.uf}</strong><p>{[result.street, result.neighborhood, result.cep].filter(Boolean).join(' · ')}</p>{step === 1 && <p>{facts(result)}</p>}<Button onClick={() => select(result)}>{step ? 'Adicionar destino' : 'Usar esta origem'} <ArrowRight size={16}/></Button></div>}
-      {matches.length > 0 && <ul className="cep-planner__results" aria-label="Cidades encontradas">{matches.map((city, index) => <li key={`${city.ibge}-${index}`}><button type="button" onClick={() => select(city)}><span><strong><StateFlag uf={city.uf}/>{city.city} · {city.uf}</strong><small>{city.availability === 'exception' ? 'Atendimento conforme contrato existente' : step ? facts(city) : `CEP ${cepMask(city.cepFrom)} a ${cepMask(city.cepTo)}`}</small></span><ArrowRight size={18}/></button></li>)}</ul>}
+      {matches.length > 0 && <ul className="cep-planner__results" aria-label="Cidades encontradas">{matches.map((city, index) => <li key={`${city.ibge}-${index}`}><button type="button" onClick={() => select(city)}><span><strong><StateFlag uf={city.uf}/>{city.city} · {city.uf}</strong><small>{step ? facts(city) : `CEP ${cepMask(city.cepFrom)} a ${cepMask(city.cepTo)}`}</small></span><ArrowRight size={18}/></button></li>)}</ul>}
     </>}
     {(step === 1 || step === 3) && <section className="cep-planner__selected"><h2>Seus destinos <span>{destinations.length}</span></h2>{destinations.length ? <ul>{destinations.map((city, index) => <li key={`${city.ibge}-${index}`}><div><strong><StateFlag uf={city.uf}/>{city.city} · {city.uf}</strong>{city.cep && <p>{[city.street, city.cep].filter(Boolean).join(' · ')}</p>}<small>{facts(city)}</small></div><button type="button" onClick={() => remove(index)} aria-label={`Remover ${city.city}`}><X size={18}/></button></li>)}</ul> : <p>Os endereços adicionados aparecerão aqui.</p>}<p className="cep-planner__footnote">Distâncias e prazos são referências da base operacional, contadas em dias úteis. Quando o trecho parte da unidade responsável, o prazo não inclui uma nova estimativa de coleta no endereço.</p></section>}
     {step === 2 && <form ref={cargoForm} className="planner-cargo" onSubmit={event => { event.preventDefault(); advance() }}>

@@ -1,7 +1,8 @@
 import pageCatalog from '../data/pageCatalog.json'
-import { ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import ConversionLayout from '../components/ConversionLayout.jsx'
+import QuoteClientGate, { QuoteClientPortal } from '../components/QuoteClientGate.jsx'
 import { Button, Field } from '../components/UI.jsx'
 import routes from '../data/routes.json'
 import { useEffect, useState } from 'react'
@@ -52,7 +53,10 @@ export default function ConversionPage({ kind = 'contact', campaign, preview = f
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [attentionNudge, setAttentionNudge] = useState(false)
+  const usesClientGate = kind === 'collection' && dedicated
+  const [clientPath, setClientPath] = useState(() => (kind === 'collection' && dedicated ? null : 'new'))
   const kindType = { quote: 'cotacao', frequent: 'embarques-frequentes', commercial: 'comercial', collection: 'cotacao' }[kind] || 'comercial'
+  const thankYouSlug = kind === 'collection' ? 'coleta' : kindType
   useEffect(() => {
     if (!isTestMode) return
     const form = document.querySelector('.conversion-form')
@@ -73,6 +77,10 @@ export default function ConversionPage({ kind = 'contact', campaign, preview = f
   }, [dedicated])
   function startForm() {
     setAttentionNudge(false)
+    if (usesClientGate && clientPath === null) {
+      setClientPath('new')
+      return
+    }
     const form = document.querySelector('.conversion-page--dedicated .conversion-form')
     const fields = form ? [...form.querySelectorAll('input:not([type="checkbox"]):not([type="hidden"]), select, textarea')] : []
     const firstEmpty = fields.find(field => !field.value.trim()) || fields[0]
@@ -99,25 +107,128 @@ export default function ConversionPage({ kind = 'contact', campaign, preview = f
       form.reset()
       setPhone('')
       forgetContactMemory()
-      navigate(`/obrigado/${kindType}`, { state: { demo: false } })
+      navigate(`/obrigado/${thankYouSlug}`, { state: { demo: false } })
     } catch (error) { setSubmitError(error.message || 'Falha de conexão. Tente novamente.') }
     finally { setSubmitting(false) }
   }
   const paidConfig = dedicated ? { ...config, points: config.points.slice(0, 1) } : config
-  return <ConversionLayout {...paidConfig} onStartForm={dedicated ? startForm : undefined} primaryAction={kind === 'quote' ? 'Pedir cotação' : kind === 'frequent' ? 'Falar sobre envios' : 'Falar com comercial'} className={`conversion-page--${kind} ${dedicated ? `conversion-page--dedicated ${attentionNudge ? 'has-attention-nudge' : ''}` : ''} ${preview ? 'conversion-page--preview' : ''}`}>
-    <form className="conversion-form" onChange={event => { if (['name', 'company', 'email', 'phone'].includes(event.target.name)) rememberContactField(event.target.name, event.target.value) }} onSubmit={submitLead}>
-      {context.length > 0 && <div className="conversion-form__routes"><div><strong>{context.length} {context.length === 1 ? 'destino selecionado' : 'destinos selecionados'}</strong><ul>{context.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></div><Link to="/rotas">Editar rotas</Link></div>}
-      <Field id={`cv-${kind}-name`} name="name" label="Seu nome" required autoComplete="name" placeholder="Nome e sobrenome" />
-      <Field id={`cv-${kind}-company`} name="company" label="Empresa" required autoComplete="organization" placeholder="Nome da empresa" />
-      <Field id={`cv-${kind}-phone`} name="phone" label="WhatsApp com DDD" required type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={event => setPhone(formatPhone(event.target.value))} pattern="\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}" title="Informe um telefone com DDD" placeholder="(11) 99999-9999" />
-      <Field id={`cv-${kind}-email`} name="email" label="E-mail" required type="email" inputMode="email" autoComplete="email" placeholder="nome@empresa.com.br" />
-      {kind === 'quote' && <p className="conversion-form__wizard-link">Quer informar origem e destino agora? <Link to="/lp/cotacao-completa">Escolher minha rota <ArrowRight size={15} aria-hidden="true" /></Link></p>}
-      {!dedicated && <p className="conversion-form__simple-note">Na primeira conversa, só precisamos dos seus dados de contato. O time combina os detalhes da operação com você.</p>}
-      <label className="conversion-form__consent"><input type="checkbox" required /><span>Concordo com a <Link to="/privacidade">Política de Privacidade</Link>.</span></label>
-      {submitError && <p className="conversion-form__error" role="alert">{submitError}</p>}
-      <Button type="submit" disabled={submitting} className="conversion-form__submit">{submitting ? 'Enviando…' : kind === 'quote' ? 'Pedir cotação' : kind === 'frequent' ? 'Falar sobre envios' : 'Falar com comercial'} <ArrowRight size={18} aria-hidden="true" /></Button>
-      <p className="conversion-form__disclaimer">Seus dados serão usados para responder a esta solicitação.</p>
-      {isTestMode && <p className="conversion-form__test" role="status">Modo de teste ativo: os dados serão enviados ao endereço interno de teste.</p>}
-    </form>
-  </ConversionLayout>
+  const gateFormMeta =
+    usesClientGate && clientPath === null
+      ? { formTitle: 'Você já é cliente da Bomfim?', formNote: 'Escolha uma opção para continuar.' }
+      : usesClientGate && clientPath === 'existing'
+        ? { formTitle: 'Área do Cliente', formNote: 'Coletas para clientes ativos são feitas no portal.' }
+        : {}
+  const gateHeroMeta =
+    usesClientGate && clientPath === null
+      ? { title: 'Coleta para sua empresa.', body: 'Responda se já embarca com a Bomfim para ir ao canal certo.' }
+      : {}
+  const layoutConfig = { ...paidConfig, ...gateHeroMeta, ...gateFormMeta }
+  const primaryAction =
+    kind === 'quote' ? 'Pedir cotação' : kind === 'frequent' ? 'Falar sobre envios' : kind === 'collection' ? 'Solicitar coleta' : 'Falar com comercial'
+  const submitLabel =
+    kind === 'quote' ? 'Pedir cotação' : kind === 'frequent' ? 'Falar sobre envios' : kind === 'collection' ? 'Solicitar coleta' : 'Falar com comercial'
+  const showLeadForm = !usesClientGate || clientPath === 'new'
+
+  return (
+    <ConversionLayout
+      {...layoutConfig}
+      onStartForm={dedicated ? startForm : undefined}
+      primaryAction={primaryAction}
+      className={`conversion-page--${kind} ${dedicated ? `conversion-page--dedicated ${attentionNudge ? 'has-attention-nudge' : ''}` : ''} ${usesClientGate ? 'conversion-page--client-gate' : ''} ${preview ? 'conversion-page--preview' : ''}`}
+    >
+      {usesClientGate && clientPath === null && (
+        <QuoteClientGate
+          variant="coleta"
+          onExistingClient={() => setClientPath('existing')}
+          onNewClient={() => setClientPath('new')}
+        />
+      )}
+      {usesClientGate && clientPath === 'existing' && (
+        <QuoteClientPortal variant="coleta" onBack={() => setClientPath(null)} />
+      )}
+      {showLeadForm && (
+        <form
+          className="conversion-form"
+          onChange={event => {
+            if (['name', 'company', 'email', 'phone'].includes(event.target.name)) {
+              rememberContactField(event.target.name, event.target.value)
+            }
+          }}
+          onSubmit={submitLead}
+        >
+          {usesClientGate && (
+            <Button type="button" variant="outline" className="conversion-form__back" onClick={() => setClientPath(null)}>
+              <ArrowLeft size={17} aria-hidden="true" />
+              Voltar
+            </Button>
+          )}
+          {context.length > 0 && (
+            <div className="conversion-form__routes">
+              <div>
+                <strong>
+                  {context.length} {context.length === 1 ? 'destino selecionado' : 'destinos selecionados'}
+                </strong>
+                <ul>
+                  {context.map((item, index) => (
+                    <li key={`${item}-${index}`}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <Link to="/rotas">Editar rotas</Link>
+            </div>
+          )}
+          <Field id={`cv-${kind}-name`} name="name" label="Seu nome" required autoComplete="name" placeholder="Nome e sobrenome" />
+          <Field id={`cv-${kind}-company`} name="company" label="Empresa" required autoComplete="organization" placeholder="Nome da empresa" />
+          <Field
+            id={`cv-${kind}-phone`}
+            name="phone"
+            label="WhatsApp com DDD"
+            required
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            value={phone}
+            onChange={event => setPhone(formatPhone(event.target.value))}
+            pattern="\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}"
+            title="Informe um telefone com DDD"
+            placeholder="(11) 99999-9999"
+          />
+          <Field id={`cv-${kind}-email`} name="email" label="E-mail" required type="email" inputMode="email" autoComplete="email" placeholder="nome@empresa.com.br" />
+          {kind === 'quote' && (
+            <p className="conversion-form__wizard-link">
+              Quer informar origem e destino agora?{' '}
+              <Link to="/lp/cotacao-completa">
+                Escolher minha rota <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </p>
+          )}
+          {!dedicated && (
+            <p className="conversion-form__simple-note">
+              Na primeira conversa, só precisamos dos seus dados de contato. O time combina os detalhes da operação com você.
+            </p>
+          )}
+          <label className="conversion-form__consent">
+            <input type="checkbox" required />
+            <span>
+              Concordo com a <Link to="/privacidade">Política de Privacidade</Link>.
+            </span>
+          </label>
+          {submitError && (
+            <p className="conversion-form__error" role="alert">
+              {submitError}
+            </p>
+          )}
+          <Button type="submit" disabled={submitting} className="conversion-form__submit">
+            {submitting ? 'Enviando…' : submitLabel} <ArrowRight size={18} aria-hidden="true" />
+          </Button>
+          <p className="conversion-form__disclaimer">Seus dados serão usados para responder a esta solicitação.</p>
+          {isTestMode && (
+            <p className="conversion-form__test" role="status">
+              Modo de teste ativo: os dados serão enviados ao endereço interno de teste.
+            </p>
+          )}
+        </form>
+      )}
+    </ConversionLayout>
+  )
 }

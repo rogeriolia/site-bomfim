@@ -1,16 +1,27 @@
+const compactStep = (title, body) => [title, body]
+const compactFaq = [
+  ['A solução serve para qualquer operação?', 'Depende da carga, do trecho, do volume e das condições de atendimento. A equipe confirma o encaixe.'],
+  ['O que levar para a primeira conversa?', 'Origem, destino, tipo de produto, volume, frequência e principal dificuldade.'],
+  ['Posso combinar mais de uma solução?', 'Sim, quando a operação exige etapas integradas e há viabilidade operacional.'],
+]
+
 const additionalServices = [
-  ['paletizacao', 'Paletização', 'Prepare a carga para ser movimentada com mais estabilidade, segurança e previsibilidade.', 'Se sua carga passa por docas, transferências ou armazenagem, a forma como ela é unitizada interfere diretamente na operação. A paletização organiza volumes em uma base adequada ao manuseio, reduz o risco de avarias e facilita a conferência. A Bomfim avalia o produto, a embalagem, o peso e o percurso antes de definir a melhor condição.', 'Quando o manuseio da carga impacta prazo, integridade ou produtividade', 'Informe como a carga chega hoje, quais problemas acontecem no manuseio e em quais etapas ela será movimentada. Isso permite discutir o padrão de palete, a identificação e os cuidados necessários.', ['Tipo de mercadoria e embalagem', 'Quantidade, peso e dimensões dos volumes', 'Equipamentos e etapas de movimentação', 'Necessidade de armazenagem ou transferência'], '/assets/visuals-2026/11-armazenagem.webp'],
-  ['armazenagem', 'Armazenagem', 'Use a estrutura da Bomfim para organizar o estoque entre a origem e a distribuição.', 'A armazenagem pode apoiar sua empresa quando o estoque precisa de um ponto de passagem, consolidação ou redistribuição. Mais do que disponibilizar espaço, a operação precisa preservar a identificação da carga, organizar entradas e saídas e respeitar as características de cada produto. O desenho depende do volume, do tempo de permanência e do fluxo esperado.', 'Quando sua operação precisa de espaço sem perder controle sobre o estoque', 'Para avaliar a solução, compartilhe o perfil dos produtos, a variação dos volumes, o tempo médio de permanência e o que precisa acontecer antes da entrega ao destino.', ['Perfil, dimensões e cuidados da carga', 'Volume médio, picos e sazonalidade', 'Tempo estimado de permanência', 'Frequência de entrada, separação e saída'], '/assets/visuals-2026/11-armazenagem.webp'],
-  ['cross-docking', 'Cross docking', 'Reduza a permanência da carga em estoque e conecte recebimento e distribuição.', 'No cross docking, a carga chega com destino definido, é conferida e direcionada para a próxima etapa sem passar por uma armazenagem prolongada. Para quem contrata, o ganho está em coordenar horários, volumes, identificação e destinos em um mesmo fluxo. A viabilidade depende da regularidade e da sincronização da operação.', 'Quando sua carga precisa chegar, ser organizada e seguir rapidamente para diferentes destinos', 'Apresente os horários de chegada e saída, a quantidade de destinos, a frequência da operação e os critérios que precisam ser conferidos antes da expedição.', ['Janelas de recebimento e expedição', 'Destinos, frequência e volume por saída', 'Regras de conferência e identificação', 'Responsáveis por cada etapa'], '/assets/visuals-2026/07-carregamento.webp'],
-  ['agendamentos', 'Agendamentos', 'Coordene janelas de recebimento e entrega para evitar tentativas improdutivas e atrasos.', 'Se o seu cliente, loja ou centro de distribuição recebe somente em determinados horários, essa exigência precisa entrar no planejamento desde a cotação. A Bomfim avalia a janela, o endereço, as condições de acesso e os contatos responsáveis para alinhar a entrega e reduzir desencontros na operação.', 'Quando o destinatário tem horário, doca ou procedimento obrigatório para receber', 'Informe a janela real de recebimento, os contatos, as restrições do local e o impacto de uma entrega fora do horário. Esses detalhes ajudam a construir uma proposta aderente à rotina do destinatário.', ['Janela de recebimento e tolerância', 'Contato do destinatário', 'Restrições de acesso, doca ou veículo', 'Procedimentos e documentos exigidos'], '/assets/visuals-2026/15-equipe.webp'],
-  ['e-commerce', 'E-commerce', 'Dê escala às entregas do seu comércio digital sem perder visibilidade sobre o pedido.', 'No e-commerce, o transporte participa diretamente da experiência de compra. A operação precisa lidar com muitos pedidos, volumes variados, endereços diferentes e expectativa de acompanhamento. A Bomfim avalia origem, regiões atendidas, perfil dos produtos e necessidade de comprovantes para discutir uma distribuição compatível com seu negócio.', 'Quando o crescimento dos pedidos começa a pressionar expedição, transporte e atendimento', 'Leve uma visão do volume médio e dos picos, as regiões de entrega, o perfil dos pedidos e os principais motivos de contato ou ocorrência após a venda.', ['Origem e regiões de entrega', 'Volume médio e picos de pedidos', 'Peso, dimensões e perfil dos produtos', 'Necessidade de rastreio e comprovante'], '/assets/visuals-2026/14-distribuicao-urbana.webp'],
-  ['last-mile', 'Last mile', 'Faça a última etapa chegar ao cliente com clareza, controle e cuidado.', 'A última milha é o momento em que a operação da sua empresa encontra o destinatário. Endereço incompleto, ausência de contato, restrição de acesso ou janela perdida podem transformar uma entrega simples em custo e frustração. Por isso, a Bomfim considera as condições reais de recebimento e os pontos que mais geram ocorrência.', 'Quando a experiência de entrega influencia recompra, relacionamento ou continuidade do negócio', 'Descreva os pontos de entrega, os horários, os contatos e as ocorrências mais comuns. Também informe quais indicadores são importantes para acompanhar a qualidade do serviço.', ['Lista de endereços ou regiões', 'Horários e contatos de recebimento', 'Perfil dos volumes e exigências do destinatário', 'Indicadores de prazo, ocorrência e comprovante'], '/assets/visuals-2026/14-distribuicao-urbana.webp'],
-].map(([slug, name, title, intro, audienceTitle, processDescription, prepare, image]) => ({
+  ['paletizacao', 'Paletização', 'Carga estável para manuseio e conferência.', 'Quando paletizar reduz avarias e acelera docas.', 'Descreva embalagem, peso e etapas de movimentação.', ['Tipo de mercadoria e embalagem', 'Peso e dimensões', 'Etapas de movimentação'], '/assets/visuals-2026/11-armazenagem.webp'],
+  ['armazenagem', 'Armazenagem', 'Estoque entre origem e distribuição.', 'Para quem precisa de passagem ou consolidação com controle.', 'Informe perfil do produto, tempo de permanência e fluxo de saída.', ['Perfil da carga', 'Volume e sazonalidade', 'Tempo de permanência'], '/assets/visuals-2026/11-armazenagem.webp'],
+  ['cross-docking', 'Cross docking', 'Recebimento e expedição sem estoque longo.', 'Quando a carga precisa seguir rápido para vários destinos.', 'Alinhe janelas, destinos e regras de conferência.', ['Janelas de recebimento', 'Destinos e frequência', 'Conferência na saída'], '/assets/visuals-2026/07-carregamento.webp'],
+  ['agendamentos', 'Agendamentos', 'Janelas de coleta e entrega alinhadas.', 'Para destinatários com horário, doca ou procedimento fixo.', 'Informe janela real, contato e restrições de acesso.', ['Janela de recebimento', 'Contato no local', 'Restrições de veículo'], '/assets/visuals-2026/15-equipe.webp'],
+  ['e-commerce', 'E-commerce', 'Distribuição com escala para pedidos online.', 'Quando volume e regiões pressionam expedição e atendimento.', 'Traga origem, regiões, picos e necessidade de comprovante.', ['Origem e regiões', 'Volume e picos', 'Rastreio e comprovante'], '/assets/visuals-2026/14-distribuicao-urbana.webp'],
+  ['last-mile', 'Last mile', 'Última etapa com clareza para o destinatário.', 'Quando endereço, janela e contato definem o sucesso da entrega.', 'Liste pontos críticos, horários e ocorrências mais comuns.', ['Endereços ou regiões', 'Horários de recebimento', 'Indicadores de qualidade'], '/assets/visuals-2026/14-distribuicao-urbana.webp'],
+].map(([slug, name, title, intro, processDescription, prepareDescription, prepare, image]) => ({
   slug, name, title, intro, audience: intro, illustration: image, heroImage: image, scenesImage: image,
   scenesAlt: `${name} em uma operação logística Bomfim`, scenesHeading: 'Operação coordenada em cada etapa.', sceneCaptions: ['Preparação', 'Movimentação', 'Entrega'], visualAlt: `${name} Bomfim`,
-  editorial: { audienceTitle, processTitle: 'Da necessidade ao desenho da operação', processDescription, prepareTitle: 'Informações para começar', prepareDescription: 'Quanto mais contexto você compartilhar, mais precisa será a conversa sobre o atendimento.', faqTitle: 'Dúvidas comuns' },
-  steps: [['Entender o impacto no seu negócio', 'Conte o que você precisa movimentar, onde estão os gargalos e o que não pode falhar: prazo, integridade, janela, informação ou experiência do cliente.'], ['Avaliar as condições reais', 'A equipe verifica cobertura, estrutura, frequência, perfil da carga, acessos e requisitos de recebimento antes de indicar o caminho.'], ['Alinhar uma proposta possível', 'A conversa comercial organiza escopo, premissas, responsabilidades e próximos passos para que você saiba o que está sendo contratado.']],
-  prepare, questions: [['A solução é indicada para qualquer operação?', 'Não existe uma solução igual para todas as empresas. A indicação depende da carga, do trecho, do volume, da frequência, da estrutura necessária e das condições de atendimento.'], ['O que preciso ter em mãos para pedir uma avaliação?', 'Comece com o que você já sabe: origem, destino, tipo de produto, volume, frequência, prazo desejado e principal dificuldade. A equipe ajuda a identificar os dados que faltam.'], ['Como a Bomfim define o que será contratado?', 'A proposta deve considerar o cenário informado, as etapas incluídas, as condições de atendimento e as responsabilidades de cada parte. Confirme esses pontos antes de aprovar.'], ['A Bomfim pode combinar soluções?', 'Sim. Uma operação pode envolver transporte, armazenagem, distribuição, agendamento e acompanhamento em conjunto. A combinação depende da necessidade e da viabilidade operacional.']],
+  editorial: { audienceTitle: `Quando ${name.toLowerCase()} ajuda`, processTitle: 'Como começamos', processDescription, prepareTitle: 'O que informar', prepareDescription, faqTitle: 'Dúvidas comuns' },
+  steps: [
+    compactStep('Contexto da operação', 'Explique o que precisa movimentar e o que não pode falhar.'),
+    compactStep('Condições reais', 'A equipe confere cobertura, carga, acesso e frequência.'),
+    compactStep('Próximo passo', 'A proposta define escopo, premissas e responsabilidades.'),
+  ],
+  prepare, questions: compactFaq,
   primary: { label: 'Falar com comercial', href: '/contato' }, secondary: { label: 'Solicitar cotação', href: '/cotacao' },
 }))
 
@@ -20,7 +31,7 @@ export const services = [
     "name": "Carga fracionada",
     "metaDescription": "Entenda quando usar carga fracionada, quais dados informar na cotação e o que confirmar sobre volumes, cubagem, coleta e entrega com a Bomfim.",
     "title": "Sua carga segue pelo caminho certo, no tamanho certo.",
-    "intro": "Na carga fracionada, remessas de diferentes empresas compartilham o transporte. É uma alternativa para enviar caixas, peças ou volumes embalados, conforme o perfil da mercadoria e o atendimento na origem e no destino.",
+    "intro": "Remessas de várias empresas compartilham o transporte — alternativa para volumes embalados, conforme perfil da mercadoria e atendimento no trecho.",
     "illustration": "/assets/services/carga-fracionada-3d.webp",
     "heroImage": "/assets/visuals-2026/06-conferencia.webp",
     "scenesImage": "/assets/services/carga-fracionada-scenes.webp",
@@ -28,27 +39,18 @@ export const services = [
     "scenesHeading": "Cada volume passa por uma etapa de cuidado.",
     "sceneCaptions": ["Volumes conferidos", "Medidas da embalagem", "Carga preparada para embarque"],
     "visualAlt": "Representação de volumes organizados em um armazém para embarque em caminhão",
-    "audience": "Para empresas que abastecem clientes, repõem mercadorias ou transferem estoques entre cidades, sem precisar reservar um veículo exclusivo. A escolha considera o peso, o espaço ocupado, as condições de manuseio e a compatibilidade da carga com o serviço.",
+    "audience": "Para abastecer clientes ou movimentar estoque entre cidades sem veículo exclusivo. Peso, cubagem e manuseio entram na avaliação.",
     "editorial": {
         "audienceTitle": "Quando a carga fracionada faz sentido",
         "processTitle": "Do pedido de cotação ao acompanhamento",
-        "processDescription": "Começamos pelas informações da remessa. Elas ajudam a conferir o atendimento, definir o serviço e esclarecer as condições antes da contratação.",
-        "prepareDescription": "Pode começar com o que você já tem. Se algum dado estiver faltando, informe isso no contato para que a avaliação considere essa pendência.",
+        "processDescription": "Partimos dos dados da remessa para confirmar atendimento e condições antes do embarque.",
+        "prepareDescription": "Use o que você já tem; indique pendências no contato.",
         "faqTitle": "Dúvidas comuns"
     },
     "steps": [
-        [
-            "Descreva a carga e o trajeto",
-            "Informe as cidades, a mercadoria, a quantidade de volumes, o peso e as dimensões. Avise também se há agendamento ou alguma condição de acesso na coleta ou na entrega."
-        ],
-        [
-            "Confira a proposta antes do embarque",
-            "Confirme o prazo para o trecho, o que está incluído no serviço e as condições de coleta e entrega. Embalagem, identificação e documentos precisam estar preparados para a expedição."
-        ],
-        [
-            "Acompanhe pelos canais de atendimento",
-            "Depois da contratação, utilize o portal oficial e os canais Bomfim para consultar a movimentação. Tenha em mãos a referência do embarque para facilitar o atendimento."
-        ]
+        ["Descreva carga e trajeto", "Cidades, volumes, peso, dimensões e eventuais janelas de coleta ou entrega."],
+        ["Revise a proposta", "Confirme prazo, inclusões e preparação de embalagem e documentos."],
+        ["Acompanhe o embarque", "Use o portal oficial com a referência do embarque em mãos."]
     ],
     "prepare": [
         "Origem e destino: cidade, UF e CEP dos dois endereços",
@@ -90,7 +92,7 @@ export const services = [
   {
     slug: 'embarques-recorrentes', name: 'Embarques recorrentes',
     title: 'Organize seus embarques recorrentes.',
-    intro: 'Organize os destinos, a frequência e os pontos de coleta dos embarques que se repetem. Essas informações ajudam a planejar o abastecimento da sua empresa.',
+    intro: 'Destinos, frequência e pontos de coleta dos embarques que se repetem na sua operação.',
     editorial: {
       audienceTitle: 'Quando os embarques se repetem',
       processTitle: 'Organize destinos, frequência e volumes',
@@ -106,7 +108,7 @@ export const services = [
     scenesHeading: 'Rotas bem definidas, saídas mais claras.',
     sceneCaptions: ['Corredores do Nordeste', 'Saídas planejadas', 'Reposição recorrente'],
     visualAlt: 'Ilustração 3D de dois caminhões em corredores distintos conectando um centro de distribuição a empresas',
-    audience: 'Para operações com embarques semanais ou diários, múltiplos destinos ou necessidade de alinhar uma rotina com o transportador.',
+    audience: 'Para rotinas semanais ou diárias com vários destinos e coletas alinhadas ao transportador.',
     steps: [
       ['Mapear o padrão', 'Identifique origens, destinos principais, sazonalidade e frequência de saída.'],
       ['Priorizar corredores', 'Reúna as rotas que concentram o maior impacto na sua operação.'],
@@ -123,7 +125,7 @@ export const services = [
   {
     slug: 'coleta-programada', name: 'Coleta programada',
     title: 'Agende a coleta da sua carga.',
-    intro: 'Informe o endereço, a disponibilidade e os volumes da carga para avaliar a coleta. A equipe confirma as condições e a janela de atendimento.',
+    intro: 'Informe endereço, volumes e disponibilidade para avaliar a coleta. A janela é confirmada pela equipe.',
     editorial: {
       audienceTitle: 'Quando a coleta precisa acompanhar sua expedição',
       processTitle: 'Da carga pronta à confirmação da janela',
@@ -139,7 +141,7 @@ export const services = [
     scenesHeading: 'Da carga pronta à retirada confirmada.',
     sceneCaptions: ['Carga identificada', 'Conferência no local', 'Retirada alinhada'],
     visualAlt: 'Ilustração 3D de equipe conferindo volumes junto a um caminhão leve em uma doca de coleta',
-    audience: 'Para empresas que desejam solicitar a retirada da carga em um endereço de origem, seja em um embarque pontual ou em uma rotina recorrente.',
+    audience: 'Para retirada pontual ou recorrente no endereço de origem, com janela validada pela operação.',
     steps: [
       ['Preparar a carga', 'Organize identificação, volumes e informações necessárias para o embarque.'],
       ['Informar o local', 'Compartilhe cidade, endereço e condições de acesso para análise da coleta.'],
@@ -154,15 +156,15 @@ export const services = [
     primary: { label: 'Solicitar coleta', href: '/coleta' }, secondary: { label: 'Ver como preparar a carga', href: '/conteudos' },
   },
   {
-    slug: 'distribuicao-personalizada', name: 'Distribuição personalizada',
-    title: 'Planeje entregas para vários destinos.',
-    intro: 'Planeje a distribuição aos clientes e as transferências de estoque entre filiais. Cidades, frequência e condições de recebimento ajudam a definir a operação.',
+    slug: 'distribuicao-personalizada', name: 'Transferências interestaduais e distribuição',
+    title: 'Transferências entre filiais e entregas multi-destino.',
+    intro: 'Movimente estoque entre unidades e atenda vários destinos com frequência e janelas alinhadas à sua rede.',
     editorial: {
-      audienceTitle: 'Quando atender vários destinos exige coordenação',
-      processTitle: 'Da lista de destinos ao desenho da operação',
-      processDescription: 'O planejamento considera as cidades, a frequência, o perfil das cargas e as particularidades de recebimento para avaliar as etapas de distribuição.',
-      prepareTitle: 'Informações para planejar a distribuição',
-      prepareDescription: 'Agrupe os destinos por região e indique frequência, horários de recebimento e pontos que precisam de tratamento específico.',
+      audienceTitle: 'Quando a rede exige mais de um destino',
+      processTitle: 'Do mapa de destinos à operação',
+      processDescription: 'Cidades, frequência, perfil da carga e recebimento no destino definem o desenho.',
+      prepareTitle: 'O que informar',
+      prepareDescription: 'Agrupe destinos por região, frequência e pontos com recebimento especial.',
       faqTitle: 'Dúvidas comuns'
     },
     illustration: '/assets/services/distribuicao-personalizada-3d.webp',
@@ -172,11 +174,11 @@ export const services = [
     scenesHeading: 'Destinos conectados na sua operação.',
     sceneCaptions: ['Destinos no Nordeste', 'Pátio de distribuição', 'Entrega no ponto combinado'],
     visualAlt: 'Ilustração 3D de um armazém, caminhão regional e veículos leves atendendo diferentes destinos urbanos',
-    audience: 'Para empresas com rede de destinos, requisitos de entrega específicos ou necessidade de combinar diferentes etapas de distribuição.',
+    audience: 'Para redes com filiais, clientes em várias cidades ou transferência de estoque entre unidades.',
     steps: [
-      ['Reunir destinos', 'Liste capitais, cidades do interior e pontos que exigem atenção especial.'],
-      ['Descrever a demanda', 'Frequência, perfil da carga e variações ajudam a identificar o que precisa de desenho próprio.'],
-      ['Avaliar alternativas', 'O time comercial verifica a cobertura e as condições possíveis para a operação.'],
+      ['Mapear destinos', 'Capitais, interior e pontos com recebimento especial.'],
+      ['Descrever frequência', 'Volume habitual, variações e perfil da carga.'],
+      ['Validar com o comercial', 'Cobertura e condições possíveis para o desenho da rota.'],
     ],
     prepare: ['Origens e lista de destinos', 'Frequência de expedição e variação de volume', 'Características dos pontos de entrega', 'Indicadores ou desafios atuais, se houver'],
     questions: [

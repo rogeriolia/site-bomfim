@@ -13,7 +13,7 @@
 
 .service-detail--cards .service-detail__sidebar {
   position: sticky;
-  top: 28px;
+  top: calc(var(--site-header-height) + 12px);
 }
 
 .service-detail--cards .service-detail__index {
@@ -63,20 +63,21 @@
 .service-detail--cards .service-detail__hero {
   position: relative;
   display: block;
-  min-height: clamp(280px, 32vw, 340px);
+  min-height: clamp(240px, 28vw, 280px);
   margin: 0;
-  padding: clamp(36px, 5vw, 52px) clamp(28px, 4vw, 44px);
+  padding: clamp(28px, 4vw, 40px) clamp(28px, 4vw, 44px);
   border: 0;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   background-color: var(--dark-deep);
   background-image: linear-gradient(
-      102deg,
-      rgb(10 28 48 / 92%) 0%,
-      rgb(10 28 48 / 74%) 42%,
-      rgb(10 28 48 / 22%) 100%
+      100deg,
+      rgb(10 28 48 / 90%) 0%,
+      rgb(10 28 48 / 62%) 36%,
+      rgb(10 28 48 / 18%) 62%,
+      transparent 88%
     ),
     var(--service-hero-image);
-  background-position: 72% center;
+  background-position: center right;
   background-size: cover;
   color: #fff;
 }
@@ -89,21 +90,22 @@
 }
 
 .service-detail--cards .service-detail__hero-copy {
-  max-width: min(620px, 85%);
+  max-width: min(480px, 78%);
 }
 
 .service-detail--cards .service-detail__hero h1 {
   margin: 0;
   color: #fff;
-  font-size: clamp(2rem, 3.2vw, 3rem);
-  line-height: 1.08;
+  font-size: clamp(1.75rem, 2.8vw, 2.55rem);
+  line-height: 1.1;
 }
 
 .service-detail--cards .service-detail__lead {
-  margin-top: 16px;
+  margin-top: 12px;
+  max-width: 42ch;
   color: #f0f3f7;
-  font-size: clamp(0.96rem, 1.15vw, 1.06rem);
-  line-height: 1.65;
+  font-size: clamp(0.92rem, 1.05vw, 1rem);
+  line-height: 1.55;
 }
 
 .service-detail--cards .service-detail__actions {
@@ -178,16 +180,37 @@ body:has(.delivery-alert) .service-detail--cards {
   }
 
   .service-detail--cards .service-detail__index {
-    padding: 18px 20px;
-    border-radius: var(--radius-md);
-    background: #fff;
-    border: 1px solid rgb(0 0 0 / 6%);
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .service-detail--cards .service-detail__index > strong {
+    flex: 0 0 auto;
+    margin-right: 4px;
+    margin-bottom: 0;
+    align-self: center;
   }
 
   .service-detail--cards .service-detail__index > a {
-    display: flex;
+    display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
     min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgb(0 0 0 / 8%);
+    background: #fff;
+    color: var(--ink);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .service-detail--cards .service-detail__index > a[aria-current='page'] {
+    border-color: var(--brand);
+    background: rgb(0 84 166 / 8%);
   }
 }
 

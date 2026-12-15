@@ -34,7 +34,7 @@
         ]
       },
       {
-        "title": "Distribuição personalizada: vários destinos na mesma conversa",
+        "title": "Transferências interestaduais e distribuição",
         "level": 3,
         "paragraphs": [
           "Uma rede de lojas, clientes em cidades diferentes ou entregas com horário de recebimento exigem coordenação além do trecho principal. Reúna os destinos, a frequência, o perfil dos volumes e as exigências de cada ponto. A equipe Bomfim verifica a cobertura e conversa sobre as etapas que precisam ser combinadas para a distribuição funcionar no dia a dia."
@@ -134,28 +134,42 @@
   "tecnologia": {
     "eyebrow": "Tecnologia Bomfim",
     "title": "Informação para acompanhar sua carga e orientar o próximo passo.",
-    "intro": "Para quem contrata, tecnologia significa conseguir consultar o andamento, reduzir ruídos de informação e dar uma resposta mais rápida quando algo sai do planejado. Na Bomfim, TMS, tecnologia mobile, EDI, rastreamento, monitoramento e conferência apoiam as equipes desde a coleta até a entrega.",
+    "intro": "TMS, roteirização inteligente, baixa de entregas pelo celular e EDI conectam operação, cliente e atendimento — da coleta à entrega, com rastreamento, conferência e monitoramento.",
     "sections": [
       {
-        "title": "As informações do transporte no mesmo fluxo",
+        "title": "TMS — gestão integrada do transporte",
         "level": 2,
         "paragraphs": [
-          "O TMS é o sistema integrado de gestão de transportes. Ele reúne informações operacionais e gerenciais do embarque para apoiar planejamento, acompanhamento e atendimento. Para o cliente, isso significa ter uma referência mais organizada para consultar etapas, tratar dúvidas e entender o próximo encaminhamento."
+          "O TMS reúne dados operacionais e gerenciais do embarque em um único fluxo. Planejamento, acompanhamento e atendimento usam a mesma referência para consultar etapas e encaminhar dúvidas."
         ]
       },
       {
-        "title": "A tecnologia também participa da conferência",
+        "title": "Roteirização inteligente",
         "level": 2,
         "paragraphs": [
-          "Durante a movimentação, a conferência física e os recursos de checagem automática ajudam a relacionar volumes, documentos e etapas. Quando aparece uma diferença, os registros dão contexto para que a equipe investigue o que aconteceu e trate a ocorrência com os responsáveis."
+          "Trechos e destinos são organizados para aproveitar a rede Bomfim com mais previsibilidade. A roteirização apoia o planejamento de coleta, transferência e distribuição conforme o perfil da carga."
         ]
       },
       {
-        "title": "Acompanhamento que orienta o atendimento",
+        "title": "Baixa de entregas pelo celular",
         "level": 2,
         "paragraphs": [
-          "Consultar o andamento, entender uma ocorrência e encaminhar uma dúvida são tarefas que dependem de informação confiável. A tecnologia mobile ajuda a disponibilizar baixas e comprovantes em tempo real; rastreadores, monitoramento e controles de risco apoiam a segurança; as equipes avaliam o contexto e mantêm contato com os responsáveis pelas etapas envolvidas.",
-          "Para consultar sua carga, acesse o portal oficial da Bomfim. Tenha por perto a referência do embarque e os dados solicitados na consulta. Se precisar de ajuda para entender uma informação, procure nossos canais de atendimento."
+          "Equipes de campo registram baixas e comprovantes no celular, com informação disponível mais cedo para conferência e atendimento. Isso reduz ruído entre o que aconteceu na rua e o que o cliente consulta."
+        ]
+      },
+      {
+        "title": "EDI com o seu ERP",
+        "level": 2,
+        "paragraphs": [
+          "Pedidos, embarques e retornos podem ser integrados por EDI, alinhando o sistema da sua empresa ao fluxo operacional. A integração depende do desenho acordado com o time comercial e de TI."
+        ]
+      },
+      {
+        "title": "Conferência e acompanhamento",
+        "level": 2,
+        "paragraphs": [
+          "Conferência física e checagens automáticas relacionam volumes, documentos e etapas. Rastreamento e monitoramento apoiam segurança e contexto quando algo sai do planejado.",
+          "Para consultar sua carga, use o portal oficial da Bomfim com a referência do embarque. Dúvidas seguem pelos canais de atendimento."
         ]
       }
     ],

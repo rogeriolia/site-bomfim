@@ -68,7 +68,7 @@ export default function SiteHeader({ mode = 'site' }) {
     }
 
     function closeOnDesktop() {
-      if (window.matchMedia('(min-width: 1280px)').matches) closeMobileMenu()
+      if (window.matchMedia('(min-width: 1024px)').matches) closeMobileMenu()
     }
 
     document.addEventListener('keydown', trapFocus)
@@ -84,7 +84,7 @@ export default function SiteHeader({ mode = 'site' }) {
     <header ref={headerRef} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpenMenu(null) }} className={`site-header fixed inset-x-0 top-0 z-30 w-full text-white ${mode === 'content' || mode === 'conversion' ? 'site-header--content bg-[var(--dark)]' : 'bg-[var(--brand)]'}`}>
       <div className="container-site flex h-[76px] items-center justify-between gap-4">
         {mode === 'conversion' ? <span className="shrink-0" aria-label="Bomfim Cargas"><img className="site-header__brand-logo logo-white h-[29px] w-auto sm:h-8" src="/assets/brand/bomfim-cargas.webp" alt="Bomfim Cargas" /></span> : <Link to="/" aria-label="Bomfim Cargas — início" className="shrink-0"><img className="site-header__brand-logo logo-white h-[29px] w-auto sm:h-8" src="/assets/brand/bomfim-cargas.webp" alt="Bomfim Cargas" /></Link>}
-        {mode !== 'conversion' && <nav aria-label="Navegação principal" className="hidden items-center gap-4 xl:flex">
+        {mode !== 'conversion' && <nav aria-label="Navegação principal" className="hidden items-center gap-3 lg:flex lg:gap-4">
           {links.map(item => item.groups || item.children?.length ? (
             <button key={item.label} ref={element => { menuTriggerRefs.current[item.label] = element }} type="button" aria-expanded={openMenu === item.label} aria-controls="bomfim-mega-menu" onKeyDown={event => { if (event.key === 'ArrowDown') { event.preventDefault(); setOpenMenu(item.label); requestAnimationFrame(() => headerRef.current?.querySelector('#bomfim-mega-menu a')?.focus()) } }} onClick={() => setOpenMenu(current => current === item.label ? null : item.label)} className={`site-header__trigger ${openMenu === item.label || pathname === item.href || pathname.startsWith(`${item.href}/`) ? 'site-header__trigger--active' : ''}`}>
               {item.label}<ChevronDown size={15} aria-hidden="true" />
@@ -94,7 +94,7 @@ export default function SiteHeader({ mode = 'site' }) {
           ))}
         </nav>}
         {mode === 'conversion' && <span className="conversion-header__secure">Atendimento para empresas</span>}
-        {mode !== 'conversion' && <div className="hidden items-center gap-2 whitespace-nowrap xl:flex">
+        {mode !== 'conversion' && <div className="hidden items-center gap-2 whitespace-nowrap lg:flex">
           {mode === 'returning' ? <>
             <button type="button" onClick={() => document.getElementById('tracking-reference-home')?.focus()} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-[var(--brand)] hover:bg-white/90"><PackageSearch size={17} aria-hidden="true" />Rastrear carga</button>
             <a href="https://cliente.bomfimcargas.com.br" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white px-4 text-sm font-normal hover:bg-white/10"><UserRound size={17} aria-hidden="true" />Área do Cliente</a>
@@ -104,7 +104,7 @@ export default function SiteHeader({ mode = 'site' }) {
             {(mode === 'site' || mode === 'content') && <a href="https://cliente.bomfimcargas.com.br/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white px-4 text-sm font-normal hover:bg-white/10"><UserRound size={17} aria-hidden="true" />Área do Cliente</a>}
           </>}
         </div>}
-        {mode !== 'conversion' && <button ref={mobileToggleRef} className="grid h-11 w-11 place-items-center xl:hidden" type="button" aria-label="Abrir menu" aria-expanded={mobileOpen} aria-controls="bomfim-mobile-menu" onClick={() => setMobileOpen(true)}><Menu /></button>}
+        {mode !== 'conversion' && <button ref={mobileToggleRef} className="grid h-11 w-11 place-items-center lg:hidden" type="button" aria-label="Abrir menu" aria-expanded={mobileOpen} aria-controls="bomfim-mobile-menu" onClick={() => setMobileOpen(true)}><Menu /></button>}
       </div>
 
       {selected && mode !== 'conversion' && <>
@@ -112,7 +112,7 @@ export default function SiteHeader({ mode = 'site' }) {
         <div id="bomfim-mega-menu" className="site-header__mega-wrap container-site"><MegaMenu item={selected} onNavigate={() => setOpenMenu(null)} /></div>
       </>}
 
-      {mode !== 'conversion' && <div ref={mobileDrawerRef} id="bomfim-mobile-menu" role="dialog" aria-modal={mobileOpen ? 'true' : undefined} aria-label="Menu principal" aria-hidden={!mobileOpen} inert={!mobileOpen} className={`site-header__mobile xl:hidden ${mobileOpen ? 'site-header__mobile--open' : ''}`}>
+      {mode !== 'conversion' && <div ref={mobileDrawerRef} id="bomfim-mobile-menu" role="dialog" aria-modal={mobileOpen ? 'true' : undefined} aria-label="Menu principal" aria-hidden={!mobileOpen} inert={!mobileOpen} className={`site-header__mobile lg:hidden ${mobileOpen ? 'site-header__mobile--open' : ''}`}>
         <div className="site-header__mobile-top container-site">
           <Link to="/" aria-label="Bomfim Cargas — início" onClick={() => closeMobileMenu()}><img className="site-header__drawer-logo logo-white h-[29px] w-auto" src="/assets/brand/bomfim-cargas.webp" alt="Bomfim Cargas" /></Link>
           <button ref={mobileCloseRef} type="button" aria-label="Fechar menu" onClick={() => closeMobileMenu({ restoreFocus: true })} className="grid h-11 w-11 place-items-center rounded-full border border-white/25"><X size={22} aria-hidden="true" /></button>
