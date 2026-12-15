@@ -21,7 +21,8 @@ if (-not (Test-Path $KeyPath)) {
   exit 1
 }
 $sshBase = @("-i", $KeyPath, "-o", "BatchMode=yes", "-p", $SshPort)
-$gitSha = (git -C $root rev-parse HEAD 2>$null).Trim()
+# raw.githubusercontent.com não resolve SHA completo (40 chars) — use curto ou main.
+$gitSha = (git -C $root rev-parse --short=12 HEAD 2>$null).Trim()
 if (-not $gitSha) { $gitSha = "main" }
 
 $bootstrap = @"
