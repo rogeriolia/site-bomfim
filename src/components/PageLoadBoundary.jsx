@@ -3,6 +3,9 @@ import { Component } from 'react'
 export default class PageLoadBoundary extends Component {
   state = { error: false }
   static getDerivedStateFromError() { return { error: true } }
+  componentDidCatch(error, info) {
+    console.error('[PageLoadBoundary]', error, info.componentStack)
+  }
   render() {
     if (!this.state.error) return this.props.children
     return <main className="route-loading" role="alert">

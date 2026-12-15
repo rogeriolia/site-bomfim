@@ -25,7 +25,7 @@ export default function SolutionsOverview() {
         <div className="solutions-overview__copy">
           <h1 className="heading">Soluções para sua carga.</h1>
           <p className="solutions-overview__lead">Transporte, armazenagem e distribuição no Nordeste. Encontre o serviço para enviar seus produtos, organizar o estoque ou abastecer seus clientes.</p>
-          <div className="flex flex-wrap gap-3"><Button href="/cotacao">Iniciar cotação <ArrowRight size={17} /></Button><Button href="/comercial" variant="outline">Falar com comercial <ArrowRight size={17} /></Button></div>
+          <div className="flex flex-wrap gap-3"><Button href="/comercial">Falar com comercial <ArrowRight size={17} /></Button></div>
         </div>
         <img className="solutions-overview__hero-image" src="/assets/visuals-2026/06-conferencia.webp" alt="Conferência de carga na operação logística Bomfim" fetchPriority="high"/>
       </div>

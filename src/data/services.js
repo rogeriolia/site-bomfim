@@ -1,3 +1,5 @@
+const commercialCta = { label: 'Falar com comercial', href: '/comercial' }
+
 const compactStep = (title, body) => [title, body]
 const compactFaq = [
   ['A solução serve para qualquer operação?', 'Depende da carga, do trecho, do volume e das condições de atendimento. A equipe confirma o encaixe.'],
@@ -12,17 +14,17 @@ const additionalServices = [
   ['agendamentos', 'Agendamentos', 'Janelas de coleta e entrega alinhadas.', 'Para destinatários com horário, doca ou procedimento fixo.', 'Informe janela real, contato e restrições de acesso.', ['Janela de recebimento', 'Contato no local', 'Restrições de veículo'], '/assets/visuals-2026/15-equipe.webp'],
   ['e-commerce', 'E-commerce', 'Distribuição com escala para pedidos online.', 'Quando volume e regiões pressionam expedição e atendimento.', 'Traga origem, regiões, picos e necessidade de comprovante.', ['Origem e regiões', 'Volume e picos', 'Rastreio e comprovante'], '/assets/visuals-2026/14-distribuicao-urbana.webp'],
   ['last-mile', 'Last mile', 'Última etapa com clareza para o destinatário.', 'Quando endereço, janela e contato definem o sucesso da entrega.', 'Liste pontos críticos, horários e ocorrências mais comuns.', ['Endereços ou regiões', 'Horários de recebimento', 'Indicadores de qualidade'], '/assets/visuals-2026/14-distribuicao-urbana.webp'],
-].map(([slug, name, title, intro, processDescription, prepareDescription, prepare, image]) => ({
-  slug, name, title, intro, audience: intro, illustration: image, heroImage: image, scenesImage: image,
+].map(([slug, name, title, intro, processDescription, prepare, image]) => ({
+  slug, name, title, intro, metaDescription: intro, audience: intro, illustration: image, heroImage: image, scenesImage: image,
   scenesAlt: `${name} em uma operação logística Bomfim`, scenesHeading: 'Operação coordenada em cada etapa.', sceneCaptions: ['Preparação', 'Movimentação', 'Entrega'], visualAlt: `${name} Bomfim`,
-  editorial: { audienceTitle: `Quando ${name.toLowerCase()} ajuda`, processTitle: 'Como começamos', processDescription, prepareTitle: 'O que informar', prepareDescription, faqTitle: 'Dúvidas comuns' },
+  editorial: { audienceTitle: `Quando ${name.toLowerCase()} ajuda`, processTitle: 'Como começamos', processDescription, prepareTitle: 'O que informar', prepareDescription: 'Use o que você já tem; indique pendências no contato.', faqTitle: 'Dúvidas comuns' },
   steps: [
     compactStep('Contexto da operação', 'Explique o que precisa movimentar e o que não pode falhar.'),
     compactStep('Condições reais', 'A equipe confere cobertura, carga, acesso e frequência.'),
     compactStep('Próximo passo', 'A proposta define escopo, premissas e responsabilidades.'),
   ],
   prepare, questions: compactFaq,
-  primary: { label: 'Falar com comercial', href: '/contato' }, secondary: { label: 'Solicitar cotação', href: '/cotacao' },
+  primary: commercialCta,
 }))
 
 export const services = [
@@ -80,14 +82,7 @@ export const services = [
             "Vale reunir os destinos, a frequência e o volume habitual. Assim, o time comercial pode avaliar a rotina de embarques, além de uma remessa isolada."
         ]
     ],
-    "primary": {
-        "label": "Solicitar cotação",
-        "href": "/cotacao"
-    },
-    "secondary": {
-        "label": "Consultar rotas",
-        "href": "/rotas"
-    }
+    "primary": commercialCta
 },
   {
     slug: 'embarques-recorrentes', name: 'Embarques recorrentes',
@@ -120,7 +115,7 @@ export const services = [
       ['Uma conversa pode incluir várias rotas?', 'Sim. O planejador permite reunir corredores e destinos adicionais antes do contato comercial.'],
       ['A frequência garante uma condição específica?', 'Não automaticamente. Frequência, rota e perfil da carga são avaliados em conjunto.'],
     ],
-    primary: { label: 'Planejar minhas rotas', href: '/rotas' }, secondary: { label: 'Falar com comercial', href: '/contato' },
+    primary: commercialCta,
   },
   {
     slug: 'coleta-programada', name: 'Coleta programada',
@@ -153,7 +148,7 @@ export const services = [
       ['Posso informar particularidades do acesso?', 'Sim. Docas, restrições de veículos e horários são informações úteis para a análise.'],
       ['E se a carga ainda não estiver pronta?', 'Informe a data desejada e as condições previstas. A preparação deve ser alinhada antes da confirmação.'],
     ],
-    primary: { label: 'Solicitar coleta', href: '/coleta' }, secondary: { label: 'Ver como preparar a carga', href: '/conteudos' },
+    primary: commercialCta,
   },
   {
     slug: 'distribuicao-personalizada', name: 'Transferências interestaduais e distribuição',
@@ -186,7 +181,7 @@ export const services = [
       ['Preciso enviar uma planilha?', 'Não para começar. Uma descrição qualitativa das rotas e do desafio já permite iniciar a conversa.'],
       ['A distribuição personalizada inclui o interior?', 'Cidades do interior podem ser avaliadas conforme a cobertura e as condições da operação, sem promessa automática de atendimento.'],
     ],
-    primary: { label: 'Montar minha seleção de rotas', href: '/rotas' }, secondary: { label: 'Falar com comercial', href: '/contato' },
+    primary: commercialCta,
   },
   ...additionalServices,
 ]

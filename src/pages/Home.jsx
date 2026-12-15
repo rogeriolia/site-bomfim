@@ -39,7 +39,6 @@ function DiscoveryHome() {
         className="home-hero"
         carouselOptions={{
           objectPositions: HOME_HERO_OBJECT_POSITIONS,
-          showPlaybackControl: true,
           wipeTransition: true,
           rotationMs: 4200,
           wipeMs: 620,

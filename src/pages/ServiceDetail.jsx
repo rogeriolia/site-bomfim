@@ -42,6 +42,9 @@ export default function ServiceDetail() {
     service.editorial?.processDescription ||
     'Estas são etapas de avaliação, não uma promessa de prazo ou disponibilidade. A proposta concreta depende dos dados de cada embarque.'
 
+  const showSecondaryCta =
+    service.secondary?.href && service.secondary.href !== service.primary?.href
+
   return (
     <main className="service-detail service-detail--cards">
       <div className="container-site service-detail__shell">
@@ -78,9 +81,11 @@ export default function ServiceDetail() {
                     <Button href={service.primary.href}>
                       {service.primary.label} <ArrowRight size={17} />
                     </Button>
-                    <Button href={service.secondary.href} variant="on-dark">
-                      {service.secondary.label}
-                    </Button>
+                    {showSecondaryCta && (
+                      <Button href={service.secondary.href} variant="on-dark">
+                        {service.secondary.label}
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -133,16 +138,13 @@ export default function ServiceDetail() {
                   Vamos entender o que sua operação precisa.
                 </h2>
                 <p>
-                  Embarque pontual: use a cotação com origem e destino. Rotina recorrente: o comercial alinha frequência,
-                  volume e condições da operação.
+                  O time comercial ajuda a alinhar volume, frequência, trajeto e condições da operação com o que faz sentido
+                  para o seu embarque.
                 </p>
                 <div className="service-detail__commercial-actions">
-                  <Button href="/cotacao">
-                    Iniciar cotação <ArrowRight size={17} />
+                  <Button href="/comercial">
+                    Falar com comercial <ArrowRight size={17} />
                   </Button>
-                  <Link to="/comercial" className="service-detail__text-action">
-                    Falar com comercial <ArrowRight size={17} aria-hidden="true" />
-                  </Link>
                 </div>
               </div>
             </section>

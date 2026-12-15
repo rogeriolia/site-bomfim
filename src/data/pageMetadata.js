@@ -3,6 +3,12 @@ import articles from './articles.json'
 import routes from './routes.json'
 import { services } from './services.js'
 
+const DEFAULT_PAGE_IMAGE = '/assets/visuals-2026/18-hero-corredor-cabine-branca.webp'
+
+function resolvePageImage(image) {
+  return image || DEFAULT_PAGE_IMAGE
+}
+
 export function getRouteImage(route) {
   const images = { 'Recife': 'recife', 'Maceió': 'maceio', 'Natal': 'natal', 'Salvador': 'salvador', 'Fortaleza': 'fortaleza', 'Aracaju': 'aracaju', 'Feira de Santana': 'feira-de-santana', 'João Pessoa': 'joao-pessoa' }
   return images[route.destination] ? `/assets/units/${images[route.destination]}.webp` : '/assets/hero-intercapital-bomfim-v2.webp'
@@ -41,7 +47,7 @@ export function getPageMetadata(pathname) {
       title: `${service.name} para empresas`,
       heading: service.title,
       description: service.metaDescription || service.intro,
-      image: service.heroImage || service.illustration,
+      image: resolvePageImage(service.heroImage || service.illustration),
       imageAlt: service.visualAlt,
       area: 'institutional',
       indexable: true,
@@ -58,8 +64,12 @@ export function getPageMetadata(pathname) {
 
 export function applyPageMetadata(pathname) {
   const page = getPageMetadata(pathname)
+  const pageImage = resolvePageImage(page.image)
   const title = `${page.title} | Bomfim Cargas`
-  const absolute = path => new URL(path.startsWith(import.meta.env.BASE_URL) ? path : `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`, window.location.origin).href
+  const absolute = path => {
+    const resolved = path || DEFAULT_PAGE_IMAGE
+    return new URL(resolved.startsWith(import.meta.env.BASE_URL) ? resolved : `${import.meta.env.BASE_URL}${resolved.replace(/^\//, '')}`, window.location.origin).href
+  }
   const setMeta = (key, value, attribute = 'name') => {
     let node = document.head.querySelector(`meta[${attribute}="${key}"]`)
     if (!node) { node = document.createElement('meta'); node.setAttribute(attribute, key); document.head.appendChild(node) }
@@ -69,12 +79,12 @@ export function applyPageMetadata(pathname) {
   setMeta('description', page.description)
   // Homologação permanece fora de buscadores; produção precisa de ativação explícita.
   setMeta('robots', import.meta.env.VITE_PUBLIC_INDEXING === 'true' && page.indexable ? 'index, follow' : 'noindex, nofollow')
-  for (const [key,value] of Object.entries({title,description:page.description,image:absolute(page.image),url:absolute(page.canonicalPath || pathname),type:page.type || 'website',site_name:'Bomfim Cargas',locale:'pt_BR'})) setMeta(`og:${key}`,value,'property')
+  for (const [key,value] of Object.entries({title,description:page.description,image:absolute(pageImage),url:absolute(page.canonicalPath || pathname),type:page.type || 'website',site_name:'Bomfim Cargas',locale:'pt_BR'})) setMeta(`og:${key}`,value,'property')
   setMeta('og:image:alt',page.imageAlt || page.heading,'property')
   setMeta('twitter:card','summary_large_image')
   setMeta('twitter:title',title)
   setMeta('twitter:description',page.description)
-  setMeta('twitter:image',absolute(page.image))
+  setMeta('twitter:image',absolute(pageImage))
   let canonical = document.head.querySelector('link[rel="canonical"]')
   if (!canonical) { canonical=document.createElement('link'); canonical.rel='canonical'; document.head.appendChild(canonical) }
   canonical.href=absolute(page.canonicalPath || pathname)
